@@ -135,6 +135,39 @@ html{overflow-x:clip;-webkit-text-size-adjust:100%}body{width:100%;margin:0}
  #garden #posy{grid-column:1;grid-row:1/5;max-height:79svh;height:79svh}
  #garden>:is(small,h2,#flowers,#grow){grid-column:2}
 }
+
+section:first-child header { mix-blend-mode: multiply; }
+/* Keep the natural outline of each spray inside its painting area. */
+.edge {
+  width: min(41vw, 56vh);
+  background-size: contain;
+  background-repeat: no-repeat;
+  mask-image: none;
+}
+@media (max-width: 900px) {
+  .edge {
+    width: clamp(100px, 42vw, 310px);
+    height: 100%;
+    top: 0;
+    background: none;
+  }
+  .edge.left { left: 0; transform: none; }
+  .edge.right { right: 0; transform: scaleX(-1); }
+  .edge::before, .edge::after {
+    content: "";
+    position: absolute;
+    left: -65%;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    background: var(--bouquet) center / contain no-repeat;
+    transform: rotate(12deg);
+  }
+  .edge::before { top: 3%; }
+  .edge::after { bottom: 10%; transform: rotate(-15deg); }
+  .edge.right::before { top: 0; transform: rotate(19deg); }
+  .edge.right::after { bottom: 14%; transform: rotate(-7deg); }
+  .corner.tl { left: 50%; top: 0; width: min(37vw, 20svh); transform: translate(-50%, -40%) rotate(152deg); }
+}
 </style>
 <section>
 <div class="edge left"></div><div class="edge right"></div><span class="art corner tl orchid"></span>
