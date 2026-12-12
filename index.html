@@ -286,12 +286,6 @@ header p {
   37% { transform: rotate(-2.2deg) }
   87% { transform: rotate(3.2deg) }
 }
-.blink { transform-origin: 332px 242px; transform: scaleY(0); animation: blink 6.7s -1s linear infinite }
-.far-eye { transform-origin: 229px 207px }
-@keyframes blink {
-  0%,31%,35%,76%,81%,100% { transform: scaleY(0) }
-  32.4%,33.2%,77.7%,79% { transform: scaleY(1.05) }
-}
 .keepsake {
   transform-origin: 275px 405px;
   filter: drop-shadow(0 6px 6px #86352e66);
@@ -872,9 +866,35 @@ html:has(dialog[open]) { overflow: hidden }
             </clipPath>
             <clipPath id="pawLeft"><path d="M164 426Q168 381 219 376Q266 375 262 416Q251 449 205 459Q168 457 164 426"/></clipPath>
             <clipPath id="pawRight"><path d="M287 424Q291 381 352 388Q413 400 408 438Q394 483 332 465Q288 449 287 424"/></clipPath>
-            <radialGradient id="lid" cx=".5" cy=".5" r=".5">
-              <stop stop-color="#eab48f"/><stop offset=".74" stop-color="#f6dbba"/><stop offset="1" stop-color="#fbe8cd" stop-opacity="0"/>
-            </radialGradient>
+            <!-- A feathered edge blends the eyelids into the painted fur around each eye. -->
+            <filter id="softLid" filterUnits="userSpaceOnUse" x="202" y="167" width="188" height="104" color-interpolation-filters="sRGB">
+              <feGaussianBlur stdDeviation="1.85"/>
+            </filter>
+            <filter id="softInk" filterUnits="userSpaceOnUse" x="202" y="167" width="188" height="104" color-interpolation-filters="sRGB">
+              <feGaussianBlur stdDeviation=".49"/>
+            </filter>
+            <mask id="nearLid" maskUnits="userSpaceOnUse" x="283" y="185" width="100" height="82">
+              <path d="M295 240 C304 190 363 183 369 252 C344 253 317 244 295 240Z" fill="white" filter="url(#softLid)"/>
+            </mask>
+            <mask id="farLid" maskUnits="userSpaceOnUse" x="211" y="169" width="49" height="54">
+              <path d="M216 213 Q215 193 239 181 L248 200 Q238 217 220 213Z" fill="white" filter="url(#softLid)"/>
+            </mask>
+            <clipPath id="noseBridge">
+              <path d="M216 215 C230 206 235 194 244 174 L254 178L252 226H211Z"/>
+            </clipPath>
+            <linearGradient id="cheekTint" gradientUnits="userSpaceOnUse" x1="333" y1="226" x2="330" y2="251">
+              <stop stop-color="#f2bc98" stop-opacity="0"/>
+              <stop offset=".65" stop-color="#eeab84" stop-opacity=".24"/>
+              <stop offset="1" stop-color="#ec9278" stop-opacity=".55"/>
+            </linearGradient>
+            <clipPath id="eyeOpening"><path id="openEye"/></clipPath>
+            <clipPath id="farOpening"><path id="openFarEye"/></clipPath>
+            <linearGradient id="eyelashInk">
+              <stop stop-color="#976044"/>
+              <stop offset=".3" stop-color="#573122"/>
+              <stop offset=".7" stop-color="#462619"/>
+              <stop offset="1" stop-color="#814f36"/>
+            </linearGradient>
             <radialGradient id="velvet" cx=".35" cy=".2" r=".74">
               <stop stop-color="#ff9790"/><stop offset=".46" stop-color="#ef5c67"/>
               <stop offset=".88" stop-color="#c92947"/><stop offset="1" stop-color="#a11f3e"/>
@@ -884,13 +904,26 @@ html:has(dialog[open]) { overflow: hidden }
           <g class="back-ear"><use href="#fur" clip-path="url(#farEar)"/></g>
           <g class="front-ear"><use href="#fur" clip-path="url(#nearEar)"/></g>
           <use href="#fur" clip-path="url(#body)"/>
-          <g class="blink">
-            <ellipse cx="333" cy="228" rx="46" ry="33" fill="url(#lid)"/>
-            <path d="M302 229Q326 254 358 233L366 232Q334 261 302 229" fill="#57362b" stroke="#57362b" stroke-width="2.8"/>
-          </g>
-          <g class="blink far-eye">
-            <path d="M224 212Q224 198 239 186L244 206Z" fill="#c6a180"/>
-            <path d="M224 205Q229 209 239 200" stroke="#583228" stroke-width="4" fill="none"/>
+          <g id="eyelids" visibility="hidden">
+            <g mask="url(#nearLid)">
+              <use href="#fur" transform="matrix(1 0 0 2.12 -2 -186)"/>
+              <path d="M287 192H380V263H287Z" fill="url(#cheekTint)"/>
+            </g>
+            <g mask="url(#farLid)" filter="url(#softInk)">
+              <path d="M214 171H255V219H214Z" fill="white"/>
+              <g clip-path="url(#noseBridge)">
+                <use href="#fur" transform="translate(-11 -2)"/>
+              </g>
+            </g>
+            <use href="#fur" clip-path="url(#eyeOpening)"/>
+            <use href="#fur" clip-path="url(#farOpening)"/>
+            <path id="lidShadow" fill="none" stroke="#985335" stroke-width="6.8" opacity=".28" filter="url(#softLid)"/>
+            <g filter="url(#softInk)">
+              <path id="lowerRim" fill="none" stroke="#ab6849" stroke-width="1.1"/>
+              <path id="nearLash" fill="url(#eyelashInk)"/>
+              <path id="lashTip" fill="#613522" opacity=".8"/>
+              <path id="farLash" fill="#613727"/>
+            </g>
           </g>
           <g class="keepsake">
             <g transform="translate(165 315) scale(2.2)">
@@ -1126,6 +1159,63 @@ function writeGreeting() {
   paint(performance.now());
 }
 writeGreeting();
+
+// The iris stays fixed. Both lids meet on the same curved, tapered lash line.
+const lids = $('#eyelids');
+function setEyelids(closed) {
+  lids.setAttribute('visibility',closed ? 'visible' : 'hidden');
+  if (!closed) return;
+  lids.setAttribute('opacity',Math.min(1,closed*6));
+  const between = (from,to) => from + (to-from)*closed;
+  const [x,y,a,b,c,d,u,v] = [
+    between(303,306), between(237.5,234.7),
+    between(313,316), between(196,242.6),
+    between(352,337), between(201,246.3),
+    between(359,355), between(246,236.4)
+  ];
+  const upper = `M${x} ${y} C${a} ${b} ${c} ${d} ${u} ${v}`;
+  const lower = `C${c} ${between(246.5,246.3)} ${a} ${between(239.4,242.6)} ${x} ${y}`;
+  $('#openEye').setAttribute('d',upper + lower + 'Z');
+  $('#lidShadow').setAttribute('d',upper);
+  $('#nearLash').setAttribute('d',`M${x} ${y}
+    C${a} ${b-1.44} ${c} ${d-2.3} ${u} ${v}
+    C${c} ${d+2.52} ${a} ${b+1.55} ${x} ${y}Z`);
+  $('#lowerRim').setAttribute('d',`M${u} ${v} ${lower}`);
+  $('#lowerRim').setAttribute('opacity',.38*(1-closed));
+  // A single wisp curves away from the outer corner.
+  const tipX = u + (c-u)*.36;
+  const tipY = v + (d-v)*.36;
+  $('#lashTip').setAttribute('d',`M${tipX} ${tipY-.67}
+    Q${u} ${v-.8} ${u+3.4} ${v-2.7}
+    Q${u} ${v+.84} ${tipX} ${tipY+.6}Z`);
+
+  const farTop = `M225 ${between(210,207.5)} C${between(222,227)} ${between(202,208)}
+    ${between(230,233)} ${between(191,205)} ${between(239,236)} ${between(187,200)}`;
+  $('#openFarEye').setAttribute('d',farTop + ` C${between(237,233)} ${between(195,205)}
+    ${between(232,227)} ${between(203,208)} 225 ${between(210,207.5)}Z`);
+  $('#farLash').setAttribute('d',farTop + ` Q${between(225,232)} ${between(199,211)} 225 ${between(210,207.5)}Z`);
+}
+
+if (!reduce) {
+  // Keep the longer blink in time with the hug, then release the animation frame.
+  const cycle = 6700;
+  function blink(start,hold) {
+    const elapsed = performance.now()-start;
+    const closing = ease(elapsed/107);
+    const opening = ease((elapsed-107-hold)/162);
+    setEyelids(closing*(1-opening));
+    if (opening<1) requestAnimationFrame(()=>blink(start,hold));
+  }
+  function scheduleBlink(hold) {
+    if (!document.hidden && $('#pair').getBoundingClientRect().bottom>0) blink(performance.now(),hold);
+  }
+  for (const [delay,hold] of [[1070,53],[4060,128]]) {
+    setTimeout(()=>{
+      scheduleBlink(hold);
+      setInterval(()=>scheduleBlink(hold),cycle);
+    },delay);
+  }
+}
 
 function grad(x,y,u,v,cols){let g=C.createLinearGradient(x,y,u,v);cols.forEach((c,i)=>g.addColorStop(i/(cols.length-1),c));return g}
 function path(d,fill,stroke,w=1){let p=new Path2D(d);if(fill){C.fillStyle=fill;C.fill(p)}if(stroke){C.strokeStyle=stroke;C.lineWidth=w;C.stroke(p)}}
