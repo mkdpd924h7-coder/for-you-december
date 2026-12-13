@@ -383,7 +383,6 @@ h1:has(.writing) + .swash { animation: lift-in .7s 2.73s both }
   --night: 0;
   --grass: 1;
   --word: 0;
-  --together: 0;
   --lift: 0px;
 }
 .runway { height: 245svh; pointer-events: none }
@@ -488,7 +487,6 @@ h1:has(.writing) + .swash { animation: lift-in .7s 2.73s both }
   #flowers { max-width: 42vw }
 }
 footer {
-  opacity: var(--together);
   justify-content: flex-start;
   padding: max(5svh,env(safe-area-inset-top)) 12px 0;
   color: #fff5e3;
@@ -516,7 +514,7 @@ footer.separate #nightPortrait { visibility: hidden }
 footer.separate #nightTerrain {
   visibility: visible;
   object-fit: fill;
-  height: max(100%,118vw);
+  height: clamp(100%,118vw,118%);
   top: 65%;
   transform: translate(-50%,-65%);
 }
@@ -551,6 +549,23 @@ footer p {
   font-style: italic;
 }
 footer:has(#answer:not(:empty)) > p:first-of-type, #answer:empty { display: none }
+#wish {
+  position: absolute;
+  top: 44.6%;
+  margin: 0;
+  white-space: nowrap;
+  color: #fff1cc;
+  font: italic 500 clamp(15px,min(5.3vw,3.05dvh),28px)/1.16 var(--display);
+  text-shadow: 0 1px 5px #1a124e, 0 0 12px #291452, 0 0 16px #ffe2ac66;
+  opacity: 0;
+  transform: translateY(-22%);
+  transition: opacity .4s, transform .4s;
+}
+footer.constellation:not(:has(.unsealing)) #wish {
+  opacity: var(--word);
+  transform: translateY(-50%);
+  transition: opacity 1.15s .16s, transform 1.15s .16s;
+}
 .night-actions { position: absolute; bottom: max(3.9svh,env(safe-area-inset-bottom)); gap: 10px }
 .ready .night-actions { pointer-events: auto }
 .night-actions #miss {
@@ -629,7 +644,7 @@ footer:has(#answer:not(:empty)) > p:first-of-type, #answer:empty { display: none
 @keyframes delivery {
   0% { opacity: 0; transform: translate(-18vw,-108svh) rotate(-23deg) scale(.3) }
   21% { opacity: 1; transform: translate(1vw,-77svh) rotate(12deg) scale(.68) }
-  44% { transform: translate(-6vw,-56svh) rotate(-11deg) scale(.84) }
+  44% { transform: translate(3vw,-56svh) rotate(-11deg) scale(.84) }
   67% { transform: translate(4vw,-31svh) rotate(16deg) scale(.96) }
   90% { transform: translate(-1vw,-2svh) rotate(-5deg) }
   100% { transform: translate(0,0) rotate(5deg) }
@@ -1011,6 +1026,7 @@ html:has(dialog[open]) { overflow: hidden }
       <h2>Моя любимая, <i>шмотри!</i></h2>
       <p>Это мы с тобой смотрим на звездопад.</p>
       <p id="answer" aria-live="polite"></p>
+      <p id="wish" aria-hidden="true">Загадай желание…</p>
       <div class="night-actions">
         <button id="miss" class="action"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21C9 18 2 14 2 8a5.4 5.4 0 0 1 10-2.6A5.4 5.4 0 0 1 22 8c0 6-7 10-10 13Z"/></svg>Нажми, если соскучилась</button>
         <div id="mailSlot">
@@ -1496,18 +1512,22 @@ function drawFlock(c,w,h,t,seconds) {
   c.restore();
 }
 
+// Looking down into the meadow moves the valley less than the nearby bank.
+function tilt(t) { return ease((t-.29)/.37) }
 function drawDusk(t,sec){
 let w=sunset.clientWidth,h=sunset.clientHeight;if(!w||!h)return;
 let c=painter,d=Math.min(devicePixelRatio,w<701?1:1.5);
 if(sw!==w||sh!==h){sw=w;sh=h;panorama.width=w*d;panorama.height=h*d;c.setTransform(d,0,0,d,0,0)}
-let mh=Math.max(h*.69,Math.min(w*.59,h*.86)),mw=Math.max(w,mh*1.5),zoom=1+.09*ease((t-.25)/.6);
+const camera=tilt(t);
+let mh=Math.min(h*.84,Math.max(h*.72,w*.52)),mw=Math.max(w,mh*1.5),zoom=1+.075*camera;
+const foot=h*(1+.139*(1-camera));
 // Set the sun against the changing height of the painted ridge.
-const ridge = h-mh*zoom*.54;
-const descent = ease((t-.11)/.55);
-const sunY = h*.205 + (ridge-h*.205+h*.08)*descent;
-const sunX = w*.5 - Math.min(w,h)*(.22-.115*descent);
+const ridge = foot-mh*zoom*.565;
+const descent = ease((t-.15)/.56);
+const sunY = h*.208 + (ridge-h*.208+h*.065)*descent;
+const sunX = w*.5 - Math.min(w*.26,h*.205)*(1-.19*descent);
 const rose = ease((t-.12)/.32);
-const violet = ease((t-.49)/.26);
+const violet = ease((t-.55)/.22);
 const blue = ease((t-.65)/.24);
 function sky(colors,alpha){let gr=c.createLinearGradient(0,0,0,h*.74);colors.forEach((v,i)=>gr.addColorStop(i/(colors.length-1),v));c.globalAlpha=alpha;c.fillStyle=gr;c.fillRect(0,0,w,h)}
 sky(['#8ec8ee','#ffceb9','#fff1bb','#ffd088'],1);
@@ -1516,18 +1536,18 @@ sky(['#181d59','#594a9b','#ac79be','#ffab98'],violet);
 sky(['#060e38','#1c2672','#614995','#cb84aa'],blue);
 function glow(x,y,r,color,a){let l=c.createRadialGradient(x,y,0,x,y,r);l.addColorStop(0,color);l.addColorStop(1,'transparent');c.globalAlpha=a;c.fillStyle=l;c.fillRect(x-r,y-r,2*r,2*r)}
 for(let [x,y,z,p] of motes){let a=ease((t-.46-.23*z-.08*y)/.13);if(!a)continue;c.globalAlpha=a*(.56+.42*Math.sin(sec*(1+z)+p));c.fillStyle='#fffbec';c.beginPath();c.arc(x*w,y*h*.64,.42+z*.87,0,2*pi);c.fill()}
-let r=Math.min(w*.083,h*.055),sunLight=1-ease((t-.51)/.175);
+let r=Math.min(w*.083,h*.055),sunLight=1-ease((t-.56)/.154);
 c.save();c.globalCompositeOperation='screen';
 glow(sunX,sunY,h*.43,'#ffb32a',.84*sunLight);
 c.translate(sunX,sunY);c.rotate(.015*sec);for(let i=0;i<22;i++){c.rotate(2*pi/22);let len=h*(.28+.18*Math.sin(i*12.3)**2),ray=c.createLinearGradient(0,0,0,-len);ray.addColorStop(0,'#ffefa6');ray.addColorStop(1,'#ffcd7200');c.fillStyle=ray;c.globalAlpha=.105*sunLight;c.beginPath();c.moveTo(0,0);c.lineTo(-len*.105,-len);c.lineTo(len*.07,-len);c.fill()}c.restore();
-c.globalAlpha=1-ease((t-.59)/.09);c.fillStyle='#fffce0';c.shadowColor='#ffed9d';c.shadowBlur=23;c.beginPath();c.arc(sunX,sunY,r,0,2*pi);c.fill();c.shadowBlur=0;
+c.globalAlpha=1-ease((t-.64)/.065);c.fillStyle='#fffce0';c.shadowColor='#ffed9d';c.shadowBlur=23;c.beginPath();c.arc(sunX,sunY,r,0,2*pi);c.fill();c.shadowBlur=0;
 if(cloudSheet.naturalWidth){
 for(let [i,[sy,hh,x,y,size,vel,al]] of [[0,242,.23,.105,.95,.084,.74],[245,450,.91,.26,.88,.12,.98],[245,450,-.11,.38,.84,.105,.86],[714,310,.44,.47,1.16,.071,.68],[0,242,.82,.53,.73,.11,.73]].entries()){
 let cw=Math.max(w*.83,h*.84)*size,ch=cw*hh/1536;
 c.globalAlpha=al*(1-.64*violet-.28*blue)*(.67+.33*violet);
-c.drawImage(cloudSheet,0,sy,1536,hh,w*x-cw/2+cw*.14*Math.sin(sec*vel+i*2.7),h*y-ch/2+h*.014*Math.cos(sec*.16+i),cw,ch)}}
+c.drawImage(cloudSheet,0,sy,1536,hh,w*x-cw/2+cw*.14*Math.sin(sec*vel+i*2.7),h*(y-.055*camera)-ch/2+h*.014*Math.cos(sec*.16+i),cw,ch)}}
 drawFlock(c,w,h,t,sec);
-if(mountains.naturalWidth){c.globalAlpha=1;c.drawImage(mountains,(w-mw*zoom)/2,h-mh*zoom,mw*zoom,mh*zoom)}
+if(mountains.naturalWidth){c.globalAlpha=1;c.drawImage(mountains,(w-mw*zoom)/2,foot-mh*zoom,mw*zoom,mh*zoom)}
 let layer=c.createLinearGradient(0,h*.36,0,h);layer.addColorStop(0,'#19175200');layer.addColorStop(.7,'#19194d');layer.addColorStop(1,'#0e1840');c.globalAlpha=.76*violet+.16*blue;c.fillStyle=layer;c.fillRect(0,0,w,h);
 c.globalCompositeOperation='screen';glow(sunX,ridge,h*.29,'#ff9348',.58*sunLight);
 glow(sunX,sunY,h*.118,'#ffe392',.47*sunLight);
@@ -1548,18 +1568,41 @@ function updateDay(){
 let t=clamp((pin-journey.getBoundingClientRect().top)/distance);
 const put=(key,value)=>journey.style.setProperty('--'+key,value);
 let day=1-ease((t-.055)/.225),dusk=ease((t-.4)/.33),night=ease((t-.69)/.245);
-duskAt(t);put('together',ease((t-.378)/.25));put('day',day);put('rose-light',ease(t/.22));put('dusk',dusk);put('night',night);put('grass',1-ease((t-.50)/.29));put('word',ease((t-.865)/.13));put('light',1-.66*ease((t-.36)/.39));put('hue',(-41*dusk)+'deg');
+duskAt(t);put('day',day);put('rose-light',ease(t/.22));put('dusk',dusk);put('night',night);put('grass',1-ease((t-.50)/.29));put('word',ease((t-.865)/.13));put('light',1-.66*ease((t-.36)/.39));put('hue',(-41*dusk)+'deg');
 put('lift',reduce?'0px':(-ease(t/.31)*7)+'svh');put('settle',ease((t-.035)/.31));put('warm',Math.sin(pi*clamp(t/.31)));put('near',.91+.09*ease((t-.7)/.27));
 setDelivery(t);
+syncGift();
 journey.classList.toggle('ready',t>.86);nightPage.inert=t<=.86;garden.inert=t>.265;$('.dust').style.opacity=day;
 }
-let pending=false;addEventListener('scroll',()=>{if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;updateDay()})}},{passive:true});addEventListener('resize',measureDay);addEventListener('pageshow',measureDay);measureDay();
+let pending=false;addEventListener('scroll',()=>{if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;updateDay()})}},{passive:true});addEventListener('resize',measureDay);addEventListener('pageshow',measureDay);
 const gift=$('#flight'),pen=gift.getContext('2d'),rabbit=$('.grey'),pair=$('#pair');
 let flying=false,launch=0,lastMoment=0,orbit=0,trace=0,flightFrame=0,trail=[],progress=0;
 function resizeGift(){fit(gift);trail=[];if(flying&&reduce)paintGift(performance.now())}
 resizeGift();addEventListener('resize',resizeGift);
 const mix=(a,b,t)=>a+(b-a)*t;
-const points=[[0,32],[-14,20],[-28,8],[-36,-5],[-34,-19],[-24,-28],[-11,-27],[0,-17],[11,-27],[24,-28],[34,-19],[36,-5],[28,8],[14,20],[0,32]];
+// The tip and the notch are shared by both arcs. Close the line without a 19th star.
+const arc=[[-11,23],[-22,14],[-31,4],[-36,-7],[-34,-19],[-26,-27],[-16,-29],[-7,-25]];
+const points=[[0,32],...arc,[0,-17],...arc.slice().reverse().map(([x,y])=>[-x,y])];
+const wish=$('#wish');
+function showWish(on){
+  if(nightPage.classList.contains('constellation')===on)return;
+  nightPage.classList.toggle('constellation',on);
+  wish.setAttribute('aria-hidden',String(!on));
+}
+// Without a tap on the plush heart, let a star rise from the sunset itself.
+function syncGift(){
+  if(!flying && sunsetT<.60){
+    if(flightFrame || trace || trail.length){
+      cancelAnimationFrame(flightFrame);
+      flightFrame=trace=0;
+      trail=[];
+      pen.clearRect(0,0,gift.width,gift.height);
+      showWish(false);
+    }
+    return;
+  }
+  if(!flightFrame || reduce)paintGift(performance.now());
+}
 function spark(x,y,r,light=1){
 pen.save();pen.globalAlpha=light;pen.translate(x,y);pen.shadowBlur=10;pen.shadowColor='#ffcd75';pen.fillStyle='#ffedb9';pen.beginPath();
 for(let j=0;j<8;j++){let d=j%2?r*.24:r;pen.lineTo(Math.cos(j*pi/4)*d,Math.sin(j*pi/4)*d)}pen.closePath();pen.fill();pen.fillStyle='white';pen.beginPath();pen.arc(0,0,r*.29,0,2*pi);pen.fill();pen.restore()}
@@ -1579,27 +1622,34 @@ if(!reduce&&approach>.85&&t<.29)orbit+=dt*.68;
 let a=pi+orbit+approach*2*pi,rx=Math.min(W*.423,v.width*.64),ry=v.height*.46;
 let x=mix(Math.max(W*.21,W*.5-b.width*.89),v.left+v.width/2+rx*Math.cos(a),approach),y=mix(Math.min(H*.56,b.top+b.height*.14+travel*H),Math.max(28,Math.min(H-32,v.top+v.height*.51+ry*Math.sin(a))),approach);
 y=Math.max(42,Math.min(H-45,y))+6*Math.sin(tick*2.7);
-let p=ease(t/.44);x=mix(x,W*.68,p);y=mix(y,H*.59,p);
+let p=ease(t/.44);x=mix(x,W*.69,p);y=mix(y,H*.55,p);
 let toSky=ease((t-.36)/.53),star=ease((t-.21)/.25);
-const cx=W/2,cy=n.top+n.height*.366,scale=Math.min(1.95,n.height*.00194,W*.0043);
-x=mix(x,cx,toSky)+Math.sin(toSky*pi)*Math.min(68,W*.12);y=mix(y,cy+32*scale,toSky);
+const cx=W/2,cy=n.top+n.height*.335,scale=Math.min(2.25,n.height*.00206,W*.00455);
+x=mix(x,cx,toSky)+Math.sin(toSky*pi)*Math.min(68,W*.12);y=mix(y,cy+32*scale,toSky)-Math.sin(toSky*pi)*H*.045;
 x=mix(b.left+b.width*.39,x,launchP)-Math.sin(launchP*pi)*38;y=mix(b.top+b.height*.59,y,launchP)-Math.sin(launchP*pi)*45;
 pen.clearRect(0,0,W,H);
-if(target>.89&&t>.88)trace=reduce?1:Math.min(1,trace+dt/2.1);else trace=0;
+if(!flying){
+  const rise=ease((target-.60)/.29);
+  x=cx-(1-rise)*Math.min(W*.225,n.height*.175);
+  y=mix(n.top+n.height*.52,cy+32*scale,rise)-Math.sin(rise*pi)*n.height*.038;
+  star=1;
+}
+if(target>.89&&t>.88)trace=reduce?1:Math.min(1,trace+dt/2.45);else trace=0;
+showWish(trace===1);
 if(trace>0){
-let f=trace*14,idx=Math.min(13,Math.floor(f)),k=f-idx;
-let point=i=>[cx+points[i][0]*scale,cy+points[i][1]*scale];
+let f=trace*points.length,idx=Math.min(points.length-1,Math.floor(f)),k=f-idx;
+let point=i=>[cx+points[i%points.length][0]*scale,cy+points[i%points.length][1]*scale];
 let start=point(idx),end=point(idx+1);x=mix(start[0],end[0],k);y=mix(start[1],end[1],k);
 pen.beginPath();pen.moveTo(...point(0));for(let i=1;i<=idx;i++)pen.lineTo(...point(i));pen.lineTo(x,y);pen.strokeStyle='#ffefc6d9';pen.lineWidth=1.35;pen.shadowBlur=7;pen.shadowColor='#ffe6a5';pen.stroke();pen.shadowBlur=0;
 for(let i=0;i<=idx;i++){let [sx,sy]=point(i);spark(sx,sy,(i%3?4:6)+.8*Math.sin(tick*2+i),.96)}
 }
-if(!reduce&&trace<1){trail.push([x,y,now]);trail=trail.filter(z=>now-z[2]<410);for(let i=0;i<trail.length;i+=3){let [tx,ty,ts]=trail[i];let life=1-(now-ts)/410;spark(tx,ty,3.8*life,life*.76)}}
+if(!reduce&&trace<1&&(flying||target>.62)){trail.push([x,y,now]);trail=trail.filter(z=>now-z[2]<410);for(let i=0;i<trail.length;i+=3){let [tx,ty,ts]=trail[i];let life=1-(now-ts)/410;spark(tx,ty,3.8*life,life*.76)}}
 else trail=[];
 if(star<1)redHeart(x,y,mix(b.width*.009,.92,launchP)*(1+.055*Math.sin(tick*5))*(1-.5*star),1-star,-.13*Math.sin(tick*2));
-if(star>0)spark(x,y,trace===1?6:15+2*Math.sin(tick*3),star);
+if(star>0 && trace<1)spark(x,y,(12+2*Math.sin(tick*3))*(1-ease((trace-.91)/.09)),star*(flying?1:ease((target-.60)/.08)));
 if(!reduce)flightFrame=requestAnimationFrame(paintGift)}
-if(reduce)addEventListener('scroll',()=>{if(flying)paintGift(performance.now())},{passive:true});
 pair.onclick=()=>{flying=true;pair.classList.add('sent');$('#hint').textContent='Листай за сердечком ↓';rabbit.setAttribute('aria-label','Серый зайчик');launch=lastMoment=performance.now();trace=orbit=progress=0;trail=[];cancelAnimationFrame(flightFrame);paintGift(launch)};
+measureDay();
 (()=>{
 const screen=document.createElement('canvas'),g=screen.getContext('2d'),motion=matchMedia('(prefers-reduced-motion: reduce)');
 screen.setAttribute('aria-hidden','true');screen.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none';nightPage.insertBefore(screen,nightPage.firstChild);
@@ -1704,51 +1754,94 @@ const pieces=[
 'M537 922 C534 889 519 853 540 796 Q561 742 578 794 C586 822 592 851 585 876 L575 914 551 930Z',
 'M577 914 C580 885 589 851 613 822 C629 800 655 764 663 785 Q669 804 658 846 Q651 876 635 892 Q623 907 619 930Z'
 ].map(d=>new Path2D(d));
+const nestGrass=make(94,()=>({x:244+rnd()*506,len:4+16*rnd(),slope:rnd()-.5}));
+function atTheirFeet(t){
+  const grass=g.createLinearGradient(0,1270,0,1317);
+  grass.addColorStop(0,'#e1c777');
+  grass.addColorStop(.51,'#808448');
+  grass.addColorStop(.84,'#42603a99');
+  grass.addColorStop(1,'#42603a00');
+  g.fillStyle=grass;
+  for(const {x,len,slope} of nestGrass){
+    const root=1303+5*wave(x*.08);
+    const bend=len*(slope+.23*wave(t*1.35+x*.016));
+    g.globalAlpha=.54+.22*wave(x);
+    g.beginPath();
+    g.moveTo(x-1.6,root+9);
+    g.quadraticCurveTo(x-1,root-len*.38,x+bend,root-len);
+    g.quadraticCurveTo(x+2,root-len*.38,x+1.6,root+9);
+    g.fill();
+  }
+}
+let hugAt=-10, releaseAt=-10;
+$('#miss').addEventListener('click',()=>{
+  if(!active)return;
+  if(motion.matches){
+    hugAt=clock-1.3;
+    releaseAt=clock+3.45;
+    paint(clock);
+    return;
+  }
+  // A second touch during the embrace extends it without snapping upright.
+  if(clock>releaseAt)hugAt=clock-Math.max(0,1.14-(clock-releaseAt)*.74);
+  releaseAt=clock+3.45;
+});
 function rabbits(t){
-let fw=h*2/3,sc=fw/1024;
-g.save();g.translate((w-fw)/2,h-1536*sc);g.scale(sc,sc);let approach=reduce?1:.88+.12*ease((sunsetT-.378)/.25);g.translate(500,1290);g.scale(approach,approach);g.translate(-500,-1290);
+const fw=h*2/3,sc=fw/1024;
+const camera=tilt(sunsetT), approach=.78+.22*camera;
+g.save();
+g.translate((w-fw)/2,h*(1-camera)*.47);
+g.scale(sc,sc);
+g.translate(500,1290);g.scale(approach,approach);g.translate(-500,-1290);
 g.save();g.translate(498,1282);g.scale(1,.136);let shade=g.createRadialGradient(0,0,20,0,0,305);shade.addColorStop(0,'#1c112b97');shade.addColorStop(.7,'#26163065');shade.addColorStop(1,'#22112500');g.fillStyle=shade;g.fillRect(-308,-308,616,616);g.restore();
 // The ear highlight shares each ear's clip and moving pivot.
-const rim = ease((sunsetT-.37)/.14)*(1-ease((sunsetT-.54)/.16));
+const rim = ease((sunsetT-.36)/.12)*(1-ease((sunsetT-.56)/.15));
 function part(i) {
   g.save();
   g.clip(pieces[i]);
   g.drawImage(portrait,0,0);
-  if (i>=4 && rim>0) {
+  if (rim>0) {
     g.globalCompositeOperation='screen';
-    g.globalAlpha=rim*.82;
-    const amberLight=g.createLinearGradient(380,780,530,972);
-    amberLight.addColorStop(0,'#ffbd50');
-    amberLight.addColorStop(.68,'#ff7737b0');
-    amberLight.addColorStop(1,'#ffae4310');
+    g.globalAlpha=rim*(i>=4?.74:.43);
+    const amberLight=g.createLinearGradient(330,853,645,1140);
+    amberLight.addColorStop(0,'#ffb13e');
+    amberLight.addColorStop(.62,'#ff732282');
+    amberLight.addColorStop(1,'#ffae4300');
     g.fillStyle=amberLight;
     g.fill(pieces[i]);
-    g.strokeStyle='#ffdc86';
-    g.shadowBlur=6;
-    g.shadowColor='#ffad48';
-    g.lineWidth=7;
+    if(i<4){g.restore();return}
+    const edge=g.createLinearGradient(365,824,512,985);
+    edge.addColorStop(0,'#fff6b8');
+    edge.addColorStop(.7,'#ffc156ba');
+    edge.addColorStop(1,'#ffac4900');
+    g.strokeStyle=edge;
+    g.shadowBlur=8;
+    g.shadowColor='#ffa537';
+    g.lineWidth=9;
     g.stroke(pieces[i]);
   }
   g.restore();
 }
 function hinge(x,y,angle){g.translate(x,y);g.rotate(angle);g.translate(-x,-y)}
 function twitch(phase){return phase<0||phase>1.3?0:Math.sin(phase*8)*Math.exp(-phase*3.1)*1.8}
-// The second rabbit nestles in a little later, then both ease apart.
-let cycle=t%16.8;
-let lean=ease((cycle-3.1)/2.35)*(1-ease((cycle-9.4)/3.1));
-let reply=ease((cycle-4.25)/2.15)*(1-ease((cycle-9.15)/2.7));
-let air=[.5-.5*cos(t*1.68),.5-.5*cos(t*1.48+.38)];
+// The grey rabbit moves first. The cream rabbit answers a beat later.
+const cycle=t%16.8;
+const rest=ease((cycle-3.1)/2.35)*(1-ease((cycle-9.4)/3.1));
+const close=ease((t-hugAt)/.93)*(1-ease((t-releaseAt)/1.62));
+const follow=ease((t-hugAt-.22)/.96)*(1-ease((t-releaseAt-.16)/1.64));
+const lean=mix(.28*rest,1,follow), reply=mix(.23*rest,1,close);
+const air=[.5-.5*cos(t*1.59),.5-.5*cos(t*1.42+.86)];
 for(let i of [1,0]){
 let a=air[i],left=i===0;
 g.save();
 g.translate(498,1254);
-g.rotate(left ? .028*lean : -.021*reply);
-g.scale(1+.012*a,1+.019*a);
+g.rotate(left ? .038*lean : -.035*reply);
+g.scale(1+.009*a,1+.014*a);
 g.translate(-498,-1254);
 part(i);
 g.restore();
-g.save();g.translate(left?12*lean:-7*reply,(left?12*lean:6*reply)-4.5*a);
-if(left)hinge(429,1024,.177*lean+.009*wave(t*1.68));else hinge(573,1012,-.096*reply-.008*wave(t*1.48));
+g.save();g.translate(left?12*lean:-10*reply,(left?9*lean:9*reply)-3.4*a);
+if(left)hinge(429,1024,.157*lean+.006*wave(t*1.59));else hinge(573,1012,-.123*reply-.006*wave(t*1.42));
 for(let side=0;side<2;side++){
 let index=2*i+side,x=[427,481,556,597][index],y=[939,954,914,916][index];
 let f=twitch((t+[5.3,1.1,3.8,7.6][index])%[7.1,9.3,10.6,8.4][index]);
@@ -1756,7 +1849,105 @@ let angle=(side?1:-1)*(.014*wave(t*1.53+index)+.16*f);
 if(index===1)angle-=.085*lean;if(index===2)angle+=.07*reply;
 g.save();hinge(x,y,angle);part(4+index);g.restore()}
 part(2+i);g.restore()}
+atTheirFeet(t);
+if(rim>0){
+  g.globalCompositeOperation='screen';
+  glow(amber,368,881,174,.36*rim);
+  glow(white,378,843,74,.21*rim);
+}
 g.restore()}
+
+// Nearer clumps slide past the camera faster. The stems bend at their roots
+// while the outermost seed heads keep moving a little after the gust.
+let wildflowers;
+function flowerBank(){
+  if(wildflowers)return wildflowers;
+  wildflowers=document.createElement('canvas');
+  wildflowers.width=960;wildflowers.height=640;
+  const c=wildflowers.getContext('2d');
+  c.drawImage(field,0,0,960,640);
+  const edges=c.createLinearGradient(0,0,960,0);
+  edges.addColorStop(0,'transparent');
+  edges.addColorStop(.095,'black');
+  edges.addColorStop(.905,'black');
+  edges.addColorStop(1,'transparent');
+  c.globalCompositeOperation='destination-in';
+  c.fillStyle=edges;c.fillRect(0,0,960,640);
+  return wildflowers;
+}
+const tufts=make(42,i=>({
+  side:i%2?1:-1, distance:rnd()*.42, phase:rnd()*TAU,
+  height:.11+rnd()*.21, early:rnd()*.07,
+  stems:make(7,()=>({x:rnd()-.5,len:.46+.57*rnd(),lean:rnd()-.5,tone:rnd()}))
+}));
+function foreground(t){
+  const p=sunsetT;
+  const light=1-ease((p-.57)/.21);
+  const visibility=ease((p-.23)/.12)*(1-ease((p-.66)/.18));
+  if(visibility<=0)return;
+  const width=Math.min(w,h*.95), rise=tilt(p);
+  const base=h*(1.09-.081*rise);
+  const part=ease((p-.418)/.287);
+  const gust=wave(t*1.52)*.026;
+  g.save();
+  // Keep the familiar painted wildflowers around the moving grass.
+  if(field.naturalWidth){
+    g.globalAlpha=.91*visibility;
+    for(let side of [-1,1]){
+      g.save();
+      g.translate(w/2+side*(.045+.32*part)*width,base);
+      g.transform(1,0,-side*.17*part+gust,1,0,0);
+      const length=h*(.33-.081*part);
+      g.drawImage(flowerBank(),side===1?480:0,0,480,640,-width*(side===1?.30:.26),-length,width*.56,length);
+      g.restore();
+    }
+  }
+  const silk=g.createLinearGradient(0,.66*h,0,h);
+  silk.addColorStop(0,'#ffecb6');
+  silk.addColorStop(.58,`rgb(${187+55*light},${137+52*light},${129-20*light})`);
+  silk.addColorStop(1,'#635238');
+  const tones=['#5f6b39','#858545','#a0944b','#b4a253','#59613a'];
+  for(const tuft of tufts){
+    const {side,distance,phase}=tuft;
+    const open=ease((p-.392-tuft.early)/.258);
+    const x=w/2+side*width*(distance+.21*open);
+    const air=.058*wave(t*1.56+distance*5+side)+.025*wave(phase+t*2.08);
+    const stretch=h*tuft.height*(1-.5*open*(1-distance));
+    for(const blade of tuft.stems){
+      const bx=x+blade.x*width*.068;
+      const len=stretch*blade.len;
+      const bend=len*(air+blade.lean*.42+side*open*.56);
+      const tip=bx+bend, top=base-len;
+      const thickness=unit*(1.35+blade.tone*2.45);
+      g.globalAlpha=visibility*(.56+.31*blade.tone);
+      g.fillStyle=tones[Math.floor(blade.tone*tones.length)];
+      g.beginPath();
+      g.moveTo(bx-thickness,base);
+      g.quadraticCurveTo(bx+.11*bend-thickness,base-len*.61,tip,top);
+      g.quadraticCurveTo(bx+.11*bend+thickness,base-len*.63,bx+thickness,base);
+      g.fill();
+      if(blade.len<.91)continue;
+      g.globalAlpha=visibility*(.44+.48*light);
+      g.strokeStyle=silk;g.lineWidth=.85*unit;
+      g.beginPath();g.moveTo(bx,base);
+      g.quadraticCurveTo(bx+.11*bend,base-len*.61,tip,top);g.stroke();
+      g.save();g.translate(tip,top);
+      g.rotate(Math.atan2(bend*1.62,len)+air*.45);
+      g.fillStyle=silk;
+      const grain=unit*(1.12+blade.tone*1.2);
+      g.beginPath();
+      for(let k=0;k<11;k++){
+        const s=k%2?1:-1;
+        const x=s*grain*.6,y=-k*grain*.92;
+        g.moveTo(x,y);
+        g.ellipse(x,y,grain*.47,grain*1.59,s*.47,0,TAU);
+      }
+      g.fill();
+      g.restore();
+    }
+  }
+  g.restore();
+}
 
 function cosmos(t){
 prepareSky()
@@ -1789,7 +1980,13 @@ let fade=g.createLinearGradient(0,horizon-h*.052,0,horizon);fade.addColorStop(0,
 function paint(t){
 g.clearRect(0,0,w,h);let blend=ease((sunsetT-.69)/.245);
 if(blend>0){cosmos(t);if(blend<1){g.save();g.globalCompositeOperation='destination-out';g.globalAlpha=1-blend;g.fillRect(0,0,w,h);g.restore()}}
-rabbits(t);meadow(t);g.globalCompositeOperation='lighter';
+rabbits(t);
+g.save();
+g.translate(0,h*.21*(1-tilt(sunsetT)));
+meadow(t);
+g.restore();
+foreground(t);
+g.globalCompositeOperation='lighter';
 for(let b of lights){
 let v=t*b.v+b.p,amp=(.5+.5*wave(v*2.72+b.p))**2,rad=b.size*unit;
 let x=w*.5+(b.x-.5)*w+unit*(29*wave(v*.83)+10*cos(v*1.76)),y=h*b.y+unit*(18*cos(v*.91)+8*wave(v*1.71));
@@ -1805,7 +2002,7 @@ function tick(ms){if(!active)return;frame=requestAnimationFrame(tick);if(last&&m
 function sync() {
   // Keep the complete illustration until the sky and rabbits can be drawn together.
   const ready = portrait.complete && portrait.naturalWidth && terrain.complete && terrain.naturalWidth;
-  const visible = ready && !document.hidden && sunsetT>.376;
+  const visible = ready && !document.hidden && sunsetT>.225;
   if (!visible || motion.matches) {
     cancelAnimationFrame(frame);
     frame = 0;
@@ -1824,6 +2021,7 @@ function sync() {
     size();
     wishes = [];
     pulse = null;
+    hugAt=releaseAt=-10;
     clock = 0;
   }
   // With reduced motion, keep the same framing on each viewport without a loop.
