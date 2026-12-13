@@ -108,7 +108,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   --display: "Cormorant Garamond", "Times New Roman", serif;
   --paper: #fff3e7;
   --bouquet: url(assets/picture-571a9b2476.webp);
-  --sky: url(assets/picture-5d0148ee2d.webp);
   --sprigs: url(assets/picture-57fe40b158.webp);
 }
 * { box-sizing: border-box }
@@ -501,12 +500,25 @@ footer {
   inset: 0;
   z-index: -2;
   opacity: var(--night);
-  background: var(--sky) center bottom / max(100%,66.667dvh) 100% no-repeat;
 }
-footer.separate .sky {
-  background-image: var(--clean);
-  background-size: max(100%,66.667dvh) max(100%,118vw);
-  background-position: center 65%;
+.sky img {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  width: max(100%,66.667dvh);
+  height: 100%;
+  object-fit: cover;
+  object-position: center 65%;
+}
+#nightTerrain { visibility: hidden }
+footer.separate #nightPortrait { visibility: hidden }
+footer.separate #nightTerrain {
+  visibility: visible;
+  object-fit: fill;
+  height: max(100%,118vw);
+  top: 65%;
+  transform: translate(-50%,-65%);
 }
 @media(min-aspect-ratio: 1/1) {
   footer.separate .sky::after {
@@ -992,7 +1004,10 @@ html:has(dialog[open]) { overflow: hidden }
       </div>
     </section>
     <footer>
-      <div class="sky" role="img" aria-label="Два зайчика сидят на траве спиной к нам и смотрят на звёзды"></div>
+      <div class="sky" role="img" aria-label="Два зайчика сидят на траве спиной к нам и смотрят на звёзды">
+        <img id="nightPortrait" alt="" src="assets/picture-5d0148ee2d.webp">
+        <img id="nightTerrain" alt="" src="assets/picture-8fa4e8d518.webp">
+      </div>
       <h2>Моя любимая, <i>шмотри!</i></h2>
       <p>Это мы с тобой смотрим на звездопад.</p>
       <p id="answer" aria-live="polite"></p>
@@ -1677,10 +1692,8 @@ function prepareSky(){if(made)return;clouds(haze,0);clouds(dustSky,1);made=true}
 if(!motion.matches){if(window.requestIdleCallback)requestIdleCallback(prepareSky,{timeout:3500});else setTimeout(prepareSky,1500)}
 const fieldStars=make(innerWidth<701?740:1900,i=>{let x=rnd(),band=i<(innerWidth<701?440:1100),y=band?.38-(x-.5)*.38+(rnd()+rnd()+rnd()-1.5)*.17:rnd()*.66;
 return {x,y,r:.25+rnd()**5*1.12,p:rnd()*TAU,v:.68+rnd()*2.9,c:['#c1dfff','#f9f4ff','#ffe6bf','#b0c1ff'][i%4]}});
-const terrain=new Image();terrain.src="assets/picture-8fa4e8d518.webp";
-nightPage.style.setProperty('--clean','url("'+terrain.src+'")');
-const portrait=new Image();
-portrait.src=getComputedStyle(document.documentElement).getPropertyValue('--sky').trim().slice(4,-1).replace(/^['"]|['"]$/g,'');
+const portrait = $('#nightPortrait');
+const terrain = $('#nightTerrain');
 const pieces=[
 'M229 1235 Q222 1196 249 1154 L245 1156 266 1121 262 1122 288 1086 284 1086 Q322 1044 370 1024 L436 1005 501 1042 496 1095 503 1182 500 1267 Q480 1296 429 1290 Q385 1308 332 1295 Q245 1302 229 1235Z',
 'M489 1239 L484 1052 543 995 634 1008 Q679 1026 706 1068 L699 1065 Q717 1086 727 1116 L719 1111 Q764 1166 766 1228 Q762 1283 682 1290 Q632 1309 582 1292 Q515 1298 489 1260Z',
@@ -1692,8 +1705,6 @@ const pieces=[
 'M577 914 C580 885 589 851 613 822 C629 800 655 764 663 785 Q669 804 658 846 Q651 876 635 892 Q623 907 619 930Z'
 ].map(d=>new Path2D(d));
 function rabbits(t){
-if(!portrait.naturalWidth||!terrain.naturalWidth)return;
-nightPage.classList.add('separate');
 let fw=h*2/3,sc=fw/1024;
 g.save();g.translate((w-fw)/2,h-1536*sc);g.scale(sc,sc);let approach=reduce?1:.88+.12*ease((sunsetT-.378)/.25);g.translate(500,1290);g.scale(approach,approach);g.translate(-500,-1290);
 g.save();g.translate(498,1282);g.scale(1,.136);let shade=g.createRadialGradient(0,0,20,0,0,305);shade.addColorStop(0,'#1c112b97');shade.addColorStop(.7,'#26163065');shade.addColorStop(1,'#22112500');g.fillStyle=shade;g.fillRect(-308,-308,616,616);g.restore();
@@ -1792,7 +1803,9 @@ glow(amber,x,y,rad*(8+5*amp),a*.82);glow(white,x,y,rad*3,a*.9);dot(x,y,rad*.81,'
 g.globalAlpha=1;g.globalCompositeOperation='source-over'}
 function tick(ms){if(!active)return;frame=requestAnimationFrame(tick);if(last&&ms-last<(w<701?30:15))return;clock+=last?Math.min(.1,(ms-last)/1000):0;last=ms;paint(clock)}
 function sync() {
-  const visible = !document.hidden && sunsetT>.376;
+  // Keep the complete illustration until the sky and rabbits can be drawn together.
+  const ready = portrait.complete && portrait.naturalWidth && terrain.complete && terrain.naturalWidth;
+  const visible = ready && !document.hidden && sunsetT>.376;
   if (!visible || motion.matches) {
     cancelAnimationFrame(frame);
     frame = 0;
@@ -1820,6 +1833,7 @@ function sync() {
     paint(clock);
     frame = requestAnimationFrame(tick);
   }
+  nightPage.classList.add('separate');
 }
 portrait.addEventListener('load',sync);
 terrain.addEventListener('load',sync);
