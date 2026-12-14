@@ -1794,7 +1794,7 @@ let t=clamp((pin-journey.getBoundingClientRect().top)/distance);
 tintPage(t);
 const put=(key,value)=>journey.style.setProperty('--'+key,value);
 let day=1-ease((t-.055)/.225),dusk=ease((t-.4)/.33),night=ease((t-.69)/.245);
-duskAt(t);put('day',day);put('rose-light',ease(t/.22));put('dusk',dusk);put('night',night);put('bank',ease((t-.455)/.15));put('grass',1-ease((t-.50)/.29));put('word',ease((t-.865)/.13));put('light',1-.66*ease((t-.36)/.39));put('hue',(-41*dusk)+'deg');
+duskAt(t);put('day',day);put('rose-light',ease(t/.22));put('dusk',dusk);put('night',night);put('bank',ease((t-.36)/.155));put('grass',1-ease((t-.50)/.29));put('word',ease((t-.865)/.13));put('light',1-.66*ease((t-.36)/.39));put('hue',(-41*dusk)+'deg');
 put('lift',reduce?'0px':(-ease(t/.31)*7)+'svh');put('settle',ease((t-.035)/.31));put('warm',Math.sin(pi*clamp(t/.31)));put('near',.91+.09*ease((t-.7)/.27));
 setDelivery(t);
 syncGift();
@@ -2380,38 +2380,42 @@ function undergrowth(t,p){
     }
   }
 }
-// Stagger the tall tips, the flower heads and the small clumps near the viewer.
-const banks=[
-  [.05,.436,.43,.01,.64], [.185,.49,.30,.055,.82],
-  [.325,.408,.25,.034,.90],[.478,.53,.18,.01,.89],
-  [.04,.238,.59,.048,1],[.21,.322,.41,.071,.96],
-  [.36,.24,.31,.043,.94],[.125,.165,.28,.09,.98]
-];
+// Lay both rows out in units of scene height so a wider window adds plants
+// instead of stretching the flowers or pulling the roots apart.
 function foreground(t){
-  const p=sunsetT;
-  const layers=herbarium();
+  const p=sunsetT,layers=herbarium();
   if(!layers)return;
   undergrowth(t,p);
-  const visibility=ease((p-.212)/.138)*(1-ease((p-.657)/.184));
+  const visibility=ease((p-.212)/.138)*(1-ease((p-.675)/.183));
   if(!visibility)return;
-  const view=Math.min(w,h*.95),rise=tilt(p),shade=ease((p-.53)/.22);
-  for(let i=0;i<banks.length;i++){
-    const [offset,height,travel,delay,alpha]=banks[i];
-    for(const side of [-1,1]){
-      const phase=i*1.73+side*2;
-      const wind=.032*wave(1.38*t+phase)+.014*wave(2.37*t+.7*phase);
-      const open=ease((p-.389-delay+side*.009)/.255);
-      const length=h*height*(1+.064*wave(phase))*(1-.23*open);
-      const base=h*(1.093-.052*rise+.036*open);
-      const width=length*(i<4?.72:.90);
-      const root=w*.5+side*((offset+travel*open)*view-.025*width);
-      const seed=layers[(i+(side>0?1:0))%2];
+  const rise=tilt(p),shade=ease((p-.53)/.22);
+  for(let row=0;row<2;row++){
+    const count=Math.ceil(w/(h*(row ? .041 : .091)));
+    const step=w/count;
+    for(let i=-1;i<=count+1;i++){
+      const phase=i*2.39996+row*4.85;
+      const x=step*(i+.22*wave(phase*1.82)+row*.42);
+      const d=(x-w*.5)/h,side=d<0?-1:1;
+      const open=ease((p-.37-.03*wave(phase+2))/.265);
+      // The tallest stems part at the centre, leaving a low grassy lip
+      // in front of the rabbits. The outer plants stay rooted at the edges.
+      const centre=1-ease((Math.abs(d)-.11)/.23);
+      const part=open*centre;
+      const height=row ? .207+.036*wave(phase)+.026*wave(i*3.47)
+                       : .417+.072*wave(phase)+.06*wave(i*1.53);
+      const length=h*height*(1-open*(row ? .10 : .19)-part*(row ? .10 : .40));
+      const root=x+side*part*h*(row ? 0 : .132);
+      const base=h*(1.022+.052*(1-rise)+.02*shade-row*part*.022)+length*(.075+.065*wave(phase*2.21));
+      const wind=.039*wave(1.43*t-d*5.7)+.018*wave(2.42*t+phase);
+      const lean=.125*wave(phase*2.68)+side*part*(row ? .09 : .29)+wind;
+      const direction=wave(phase+.42)>0?1:-1;
+      const sprig=layers[(i+2+row+(i%5===0 ? 1 : 0))%2];
       g.save();
-      g.globalAlpha=visibility*alpha*(1-.31*shade);
+      g.globalAlpha=visibility*(row ? .97 : .82)*(1-.42*shade);
       g.translate(root,base);
-      g.rotate(side*(.21*open-.03)+wind);
-      g.scale(-side,1);
-      g.drawImage(seed,-width*.19,-length,width,length);
+      g.rotate(lean);
+      g.scale(direction,1);
+      g.drawImage(sprig,-.151*length,-length,.75*length,length);
       g.restore();
     }
   }
