@@ -377,8 +377,6 @@ h1:has(.writing) + .swash { animation: lift-in .7s 2.73s both }
 }
 #party { z-index: 6 }
 #flight { z-index: 5 }
-.heart { position: fixed; pointer-events: none; color: #ffb1bc; animation: float 1.65s both; z-index: 8 }
-@keyframes float { to { translate: var(--x) -150px; opacity: 0; rotate: 25deg } }
 
 /* The meadow, sunset and night share a pinned viewport. */
 #journey {
@@ -569,7 +567,6 @@ footer p {
   max-width: min(87vw,25em);
   font-style: italic;
 }
-footer:has(#answer:not(:empty)) > p:first-of-type, #answer:empty { display: none }
 #wish {
   position: absolute;
   top: 44.6%;
@@ -1212,7 +1209,6 @@ footer.separate .sky.panorama #valley {display:block}
       </div>
       <h2>Моя любимая, <i>шмотри!</i></h2>
       <p>Это мы с тобой смотрим на звездопад.</p>
-      <p id="answer" aria-live="polite"></p>
       <p id="wish" aria-hidden="true">Загадай желание…</p>
       <div class="night-actions">
         <button id="miss" class="action"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21C9 18 2 14 2 8a5.4 5.4 0 0 1 10-2.6A5.4 5.4 0 0 1 22 8c0 6-7 10-10 13Z"/></svg>Нажми, если соскучилась</button>
@@ -1359,7 +1355,6 @@ envelope.onclick = () => {
 };
 letter.addEventListener('close',resetEnvelope);
 
-function hearts(el){if(reduce)return;let r=el.getBoundingClientRect();for(let i=0;i<12;i++){let b=document.createElement('span');b.textContent='♥';b.className='heart';b.style.cssText='left:'+(r.left+r.width/2)+'px;top:'+(r.top+r.height*.42)+'px;--x:'+(Math.random()*240-120)+'px;animation-delay:'+Math.random()*.4+'s;font-size:'+(13+Math.random()*20)+'px';document.body.append(b);setTimeout(()=>b.remove(),2200)}}
 
 
 const vase=$('#vase'),ctx=vase.getContext('2d'),img=new Image(),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1812,8 +1807,6 @@ letter.addEventListener('click', event => {
 });
 
 const visit=new IntersectionObserver(([e])=>{if(e.isIntersecting){visit.disconnect();if(!started)grow.click()}},{threshold:.28});visit.observe(vase);
-let m=0;const words=['Лови воздушный поцелуй от своего зайчика ♡','Если бы я сейчас был рядом, я бы обнял тебя покрепче.','Улыбнись на секундочку. Вот именно эту улыбку я так люблю.','Я тоже скучаю. Уже представляю, как мы встретимся.','Один поцелуй в нос летит к тебе. А второй — в лоб.','Люблю тебя. И да, на эту кнопку можно нажимать сколько угодно!'];
-$('#miss').onclick=function(){$('#answer').textContent=words[m++%words.length];hearts(this)};
 for(let i=0;i<12;i++){let s=document.createElement('span');s.className='petal';s.style.cssText='left:'+((i%2?70:0)+Math.random()*30)+'%;animation-delay:-'+Math.random()*16+'s;animation-duration:'+(10+Math.random()*8)+'s';$('.dust').append(s)}
 fit(f);addEventListener('resize',()=>fit(f));addEventListener('pageshow',burst);const journey=$('#journey'),nightPage=$('footer'),sunset=$('#evening');
 const panorama=document.createElement('canvas'),painter=panorama.getContext('2d'),mountains=new Image(),cloudSheet=new Image();
@@ -2513,6 +2506,47 @@ $('#miss').addEventListener('click',()=>{
   if(clock>releaseAt)hugAt=clock-Math.max(0,1.3-(clock-releaseAt)*.74);
   releaseAt=clock+3.6;
 });
+// Anchor the two trails to the seated pair, using the same clock as the hug.
+// Extending a hug keeps the existing hearts in flight without spawning timers.
+const blush=halo('255,142,162');
+function hugHearts(t){
+  if(t<hugAt || t>=releaseAt+1.93 || sunsetT<.86)return;
+  const still=motion.matches;
+  const elapsed=still?1.68:t-hugAt;
+  const duration=2.48,interval=.56;
+  const fade=ease((sunsetT-.86)/.09)*(1-ease((t-releaseAt)/1.93));
+  const size=Math.min(h,w*1.6);
+  g.save();
+  for(let i=Math.max(0,Math.floor((elapsed-duration)/interval));i<=Math.floor(elapsed/interval);i++){
+    for(const side of [-1,1]){
+      const phase=i*2.39+side*1.21;
+      const delay=i*interval+(side>0?.16:0);
+      if(!still && hugAt+delay>releaseAt)continue;
+      const u=(elapsed-delay)/duration;
+      if(u<=0||u>=1)continue;
+      const alpha=fade*ease(u/.13)*(1-ease((u-.69)/.31));
+      const drift=.034*wave(phase+u*5.2)+.026*wave(u*pi);
+      const x=w*.5+h*(-.01+side*(.153+drift-.032*u));
+      const y=h*(.719-.298*u+.016*wave(phase+u*3.2));
+      const r=size*(.012+.0037*cos(phase))*(.64+.36*ease(u/.18));
+      const pink=(i+(side>0?1:0))%2===0;
+      glow(blush,x,y,r*2.9,alpha*.68);
+      g.save();
+      g.globalAlpha=alpha;
+      g.translate(x,y);
+      g.rotate(side*.23+.21*wave(phase+u*5.5));
+      g.scale(r/17,r/17);
+      const light=g.createRadialGradient(-7,-9,0,0,2,21);
+      light.addColorStop(0,'#fff8df');
+      light.addColorStop(.33,pink?'#ff9da7':'#ffc4b5');
+      light.addColorStop(1,pink?'#e83a69':'#fa6385');
+      g.fillStyle=light;g.fill(heartLine);
+      g.strokeStyle='#ffe0c8';g.lineWidth=1.25;g.stroke(heartLine);
+      g.restore();
+    }
+  }
+  g.restore();
+}
 function respiration(t,i){
   const cycle=t/(i?3.92:3.58)+(i?.34:0)+.032*wave(.84*t+.9*i);
   const phase=cycle-Math.floor(cycle);
@@ -2719,6 +2753,7 @@ function paint(t){
   rabbits(t);
   g=front;g.clearRect(0,0,w,h);
   foreground(t);
+  hugHearts(t);
 g.globalCompositeOperation='lighter';
 for(let b of lights){
 let v=t*b.v+b.p,amp=(.5+.5*wave(v*2.72+b.p))**2,rad=b.size*unit;
