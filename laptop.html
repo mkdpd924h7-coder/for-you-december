@@ -428,6 +428,7 @@ h1:has(.writing) + .swash { animation: lift-in .7s 2.73s both }
 .finished #posy { animation: sway 5.2s ease-in-out infinite alternate }
 @keyframes sway { from { rotate: -1.6deg } to { rotate: 1.6deg } }
 #flowers {
+  white-space: pre-line;
   position: relative;
   display: grid;
   align-content: center;
@@ -929,7 +930,7 @@ html:has(dialog[open]) { overflow: hidden }
     padding:10vh max(16vw,calc(50vw - 71vh)) 5vh;
     gap:2.4vh 4vw;
   }
-  #garden > :is(small,h2,#flowers,.garden-actions){grid-column:2}
+  #garden > :is(small,h2,.garden-actions){grid-column:2}
   #posy {grid-column:1;grid-row:1/5; height:min(46vw,76vh);max-height:none;align-self:center}
   #garden h2 {font-size:min(5.1vw,8.2vh);margin:.10em 0}
   #garden h2 i {display:block}
@@ -979,9 +980,16 @@ html:has(dialog[open]) { overflow: hidden }
   #cover .edge::after {display:none}
   #cover .orchid,#cover .spring {width:min(17vw,28.5vh)}
   #garden {padding:9vh max(15.8vw,calc(50vw - 74vh)) 5vh}
-  #posy {height:min(48vw,79vh)}
+  #garden {--posy-height:min(46vw,73vh)}
+  #posy {height:var(--posy-height);top:-4.6vh}
+  #garden > #flowers {
+    grid-column:1;grid-row:1/5;align-self:center;
+    top:calc(var(--posy-height)*.5 - .7vh);
+    width:max-content;max-width:min(38vw,19em);min-height:2.8em;margin:0;
+    font-size:clamp(15px,min(2vw,2.95vh),40px);
+  }
   #garden h2 {font-size:min(5.45vw,8.85vh)}
-  #flowers {font-size:clamp(18px,min(2vw,3.35vh),40px)}
+
   .action {font-size:clamp(18px,min(1.8vw,3.02vh),38px)}
   .finished #grow {width:max(46px,6.85vh)}
   #meadow {height:91%;animation:landBreeze 7.3s ease-in-out infinite alternate;mask-image:linear-gradient(to right,#000,transparent 28% 72%,#000),linear-gradient(transparent 77%,black)}
@@ -1156,7 +1164,7 @@ footer.separate .sky.panorama #valley {display:block}
     <section id="garden">
       <div id="evening" aria-hidden="true"></div>
       <small>Твой маленький сад</small>
-      <h2>Букет <i>для тебя</i></h2>
+      <h2>Букетик <i>для тебя</i></h2>
       <canvas id="meadow" aria-hidden="true" width="1600" height="1260"></canvas>
       <div id="posy"><canvas id="vase" width="1680" height="2520" aria-label="Букет лилий, орхидей и незабудок с розовым бантом"></canvas>
       <svg class="dew" aria-hidden="true" viewBox="0 0 840 1260">
@@ -1759,7 +1767,7 @@ landing?.cancel();cancelAnimationFrame(silkFrame);silkFrame=silkLast=silkTime=0;
 started=true;grow.disabled=true;grow.title='Показать весь букет';garden.classList.remove('finished');garden.classList.add('opening');
 caption.textContent='Этот сад растёт для тебя…';$('#grow span').textContent='Показать весь букет';
 let start=performance.now();grow.disabled=false;
-const finish=()=>{cancelAnimationFrame(animation);bloom(1);grow.title='Посмотреть ещё раз';garden.classList.remove('opening');landOnLily();caption.textContent='Я бы подарил тебе все цветы этого мира, но даже их было бы мало.';$('#grow span').textContent='Посмотреть ещё раз';grow.onclick=vase.onclick=replay};
+const finish=()=>{cancelAnimationFrame(animation);bloom(1);grow.title='Посмотреть ещё раз';garden.classList.remove('opening');landOnLily();caption.textContent='Постарался собрать тебе букет))\nЛюблю тебя, моё солнце!';$('#grow span').textContent='Посмотреть ещё раз';grow.onclick=vase.onclick=replay};
 const replay=grow.onclick;grow.onclick=vase.onclick=finish;
 let previousFrame=-100;function step(now){if(now-previousFrame<14){animation=requestAnimationFrame(step);return}previousFrame=now;let t=(now-start)/8000;if(t>=1||reduce)return finish();bloom(t);animation=requestAnimationFrame(step)}step(start)};
 
