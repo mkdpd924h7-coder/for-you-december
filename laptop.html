@@ -952,11 +952,18 @@ html:has(dialog[open]) { overflow: hidden }
   #cinema svg {width:20px;height:20px}
   body:has(.ready) #cinema {color:#ffebc4;background:#121e494f;border:1px solid #fff4}
 }
-/* Each corner keeps the proportions of the original botanical sheet. */
-.bridge img {width:min(86vw,123vh);height:auto;top:0;transform:translateY(-21%);
-  mask-image:linear-gradient(to right,#000 30%,transparent 42%);left:0}
-.bridge img+img {left:auto;right:0;mask-image:linear-gradient(to left,#000 30%,transparent 42%)}
-.bridge svg {position:absolute;top:-3vh;left:27%;width:46%;height:auto;opacity:.82}
+/* Separate botanical paintings at their native aspect ratio. Anchor the
+   connecting vine to the tips of the branches on both wide and tall displays. */
+.bridge {--corner:min(32vw,51vh);--inset:calc(var(--corner)*.865)}
+.bridge img {
+  width:var(--corner);height:auto;aspect-ratio:2/3;
+  top:calc(var(--corner)*-.385);left:0;transform:none;
+}
+.bridge img+img {left:auto;right:0}
+.bridge svg {
+  position:absolute;z-index:-1;left:var(--inset);top:calc(var(--corner)*-.216);
+  width:calc(100% - 2*var(--inset));height:auto;opacity:.92;overflow:visible;
+}
 @media(min-width:760px) and (min-aspect-ratio:11/10) {
   #cover {padding:7vh max(17.5vw,calc(50vw - 72vh)) 11vh;row-gap:3.1vh;column-gap:2.5vw}
   #cover small,#garden small {font-size:clamp(11px,min(1.05vw,1.9vh),22px)}
@@ -969,7 +976,7 @@ html:has(dialog[open]) { overflow: hidden }
   .edge {width:min(19.2vw,40vh)}
   .edge::before {left:-48%;top:3%;width:128%}
   .right::before {left:-45%;top:2%}
-  .edge::after {bottom:3%}
+  #cover .edge::after {display:none}
   #cover .orchid,#cover .spring {width:min(17vw,28.5vh)}
   #garden {padding:9vh max(15.8vw,calc(50vw - 74vh)) 5vh}
   #posy {height:min(48vw,79vh)}
@@ -1002,7 +1009,7 @@ footer.separate .sky.panorama {
 footer.separate .sky.panorama #nightTerrain {visibility:hidden}
 #valley {display:none;width:100%;height:100%}
 footer.separate .sky.panorama #valley {display:block}
-.bridge svg {mask-image:linear-gradient(to right,transparent,#000 9% 91%,transparent)}
+
 #garden .garden-actions {margin-top:0}
 
 @media(min-width:760px) and (min-aspect-ratio:11/10){
@@ -1130,14 +1137,19 @@ footer.separate .sky.panorama #valley {display:block}
   </button>
   <a id="toGarden" href="#garden">Твой букет <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v19 M5 14l7 7 7-7"/></svg></a>
 </section>
-<div class="bridge" aria-hidden="true"><img alt="" src="assets/picture-6af7f6063d.webp"><img alt="" src="assets/picture-6af7f6063d.webp"><svg viewBox="0 0 840 94" fill="none" aria-hidden="true">
+<div class="bridge" aria-hidden="true"><img alt="" width="1024" height="1536" src="assets/lilies-hd.webp"><img alt="" width="1024" height="1536" src="assets/orchids-hd.webp"><svg viewBox="0 0 840 94" fill="none" aria-hidden="true">
   <defs>
     <linearGradient id="olive"><stop stop-color="#739146"/><stop offset=".62" stop-color="#afba6c"/><stop offset="1" stop-color="#6e9248"/></linearGradient>
     <radialGradient id="cherry"><stop stop-color="#e06981"/><stop offset=".65" stop-color="#f8a5ba"/><stop offset="1" stop-color="#ffe2e6"/></radialGradient>
-    <g id="bud"><path d="M0 0Q-2 -10 -10 -14" stroke="#799551"/><path d="M-5 -9Q-19 -8 -21 -16Q-10 -20 -5 -9" fill="url(#olive)"/><circle cx="-10" cy="-14" r="4.2" fill="url(#cherry)"/></g>
+    <g id="bud"><path d="M0 0Q-2 -10 -10 -14" stroke="#799551"/><path d="M-5 -9Q-19 -8 -21 -16Q-10 -20 -5 -9" fill="url(#olive)"/><path d="M-5 -9L-19 -15" stroke="#54703b" stroke-width=".7"/>
+    <g transform="translate(-10 -14)" fill="url(#cherry)" stroke="#d58386" stroke-width=".4">
+      <ellipse cy="-3" rx="3.1" ry="3.7"/><ellipse cy="-3" rx="3.1" ry="3.7" transform="rotate(72)"/>
+      <ellipse cy="-3" rx="3.1" ry="3.7" transform="rotate(144)"/><ellipse cy="-3" rx="3.1" ry="3.7" transform="rotate(216)"/>
+      <ellipse cy="-3" rx="3.1" ry="3.7" transform="rotate(288)"/><circle r="1.6" fill="#edb642" stroke="#ab4955"/>
+    </g></g>
   </defs>
   <path id="twig" d="M0 4 C140 -10 237 70 421 69 S675 -2 840 4" stroke="#8a9652" stroke-width="1.25"/>
-  <path d="M0 6 Q158 5 281 53 T549 57 Q733 3 840 6" stroke="#c1a060" opacity=".8"/>
+
   <g id="buds"></g></svg></div>
 <div id="journey">
   <div class="scene-window">
@@ -1263,14 +1275,30 @@ function resolution(canvas,w,h){
   return ctx;
 }
 function fit(el){resolution(el,el.clientWidth,el.clientHeight)}
-const twig=$('#twig');
+const twig=$('#twig'),foliage=$('#buds'),vine=twig.ownerSVGElement;
+const branch=document.querySelector('.bridge img');
+function joinFlowers(){
+  const span=vine.getBoundingClientRect().width;
+  const corner=branch.getBoundingClientRect().width;
+  if(!span||!corner)return;
+  // Match the stems in the two different paintings, regardless of viewport ratio.
+  const unit=840*corner/span;
+  const left=.005*unit,right=.039*unit;
+  twig.setAttribute('d','M0 '+left+' C120 '+(left-6)+' 262 73 420 69 S680 '+(right-9)+' 840 '+right);
+  const length=twig.getTotalLength();
+  for(let i=0;i<foliage.children.length;i++){
+    const p=twig.getPointAtLength(length*(.07+.86*i/(foliage.children.length-1)));
+    const leaf=foliage.children[i];
+    leaf.setAttribute('transform','translate('+p.x+' '+p.y+') rotate('+(i*137.5)+') scale('+(.75+.23*Math.cos(i*3))+')');
+  }
+}
 for(let i=0;i<27;i++){
-  const p=twig.getPointAtLength(twig.getTotalLength()*(i+.33)/27);
   const leaf=document.createElementNS('http://www.w3.org/2000/svg','use');
   leaf.setAttribute('href','#bud');
-  leaf.setAttribute('transform','translate('+p.x+' '+p.y+') rotate('+(i*137.5)+') scale('+(.66+.26*Math.cos(i*3))+')');
-  $('#buds').append(leaf);
+  foliage.append(leaf);
 }
+new ResizeObserver(joinFlowers).observe(vine);
+joinFlowers();
 let frame;
 function burst(){cancelAnimationFrame(frame);let w=innerWidth,h=innerHeight,quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(quiet)return;let bits=Array.from({length:innerWidth<600?76:128},(_,i)=>{let b=i%2;return [b*w,h*.75,(b?-1:1)*w*(.08+Math.random()*.58),-h*(.78+Math.random()*.84),Math.random()*6,['#d14e6a','#eab558','#9bad72','#e88b9c','#ffbe85'][i%5]]});let start=performance.now();
