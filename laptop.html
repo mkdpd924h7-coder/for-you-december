@@ -878,7 +878,17 @@ html:has(dialog[open]) { overflow: hidden }
   11% { transform: scale(1.05); opacity: 1 }
 }
 @keyframes beat{0%,15%{transform:scaleX(.37)}95%,100%{transform:scaleX(1)}}
-@keyframes drift{0%,100%{transform:translate(0,0) rotate(25deg)}30%{transform:translate(70%,-180%) rotate(9deg)}55%{transform:translate(185%,-270%) rotate(42deg)}82%{transform:translate(20%,-140%) rotate(-24deg)}}
+@keyframes drift {
+  0%,100%{transform:translate(-28%,14%) rotate(24deg)}
+  15%{transform:translate(-98%,-103%) rotate(-17deg)}
+  32%{transform:translate(24%,-256%) rotate(20deg)}
+  48%{transform:translate(207%,-366%) rotate(37deg)}
+  60%{transform:translate(73%,-236%) rotate(-31deg)}
+  78%{transform:translate(45%,-128%) rotate(-12deg)}
+  89%{transform:translate(-46%,-61%) rotate(21deg)}
+}
+.flutter.rose{width:12.8%;animation-duration:14s}
+.flutter.rose > g{animation-duration:.26s}
 @keyframes drift2{0%,100%{transform:translate(0,0) rotate(-32deg)}35%{transform:translate(-160%,190%) rotate(-12deg)}68%{transform:translate(-10%,385%) rotate(42deg)}}
 
 #cinema {display:none}
@@ -1479,7 +1489,31 @@ let m=ease((time-arrival)/.06);if(m)path('M'+x+' '+y+' Q'+x+' '+(y+(v-y)*m)+' '+
 sprigs.push([u,v,12+rand()*(i%3?14:23),i%3?5:4,rand()*.77,rand()*6,arrival+.042])}}
 for(let i=0;i<14;i++){let x=160+rand()*510;leaf(420+(x-420)*.08,903+rand()*9,170+rand()*130,(x-420)/220,28+rand()*23,ease((time-.195)/.13))}
 }
-function bow(t){
+// Only repaint the silk below the blossoms once the last knot is tied.
+const silkLayer=document.createElement('canvas');
+silkLayer.width=1160;silkLayer.height=900;
+silkLayer.setAttribute('aria-hidden','true');
+silkLayer.style.cssText='position:absolute;left:15.47619%;top:64.28571%;width:69.04762%;height:auto;pointer-events:none';
+vase.after(silkLayer);
+const silkBrush=silkLayer.getContext('2d');
+silkBrush.setTransform(2,0,0,2,-260,-1620);
+let silkFrame=0,silkTime=0,silkLast=0;
+function flutterSilk(now){
+  silkFrame=0;
+  if(reduce||document.hidden||sunsetT>=.28||!garden.classList.contains('finished')||journey.getBoundingClientRect().top>innerHeight)return;
+  if(now-silkLast>=16){
+    silkTime+=Math.min(.045,(now-silkLast)/1000);
+    silkLast=now;
+    silkBrush.clearRect(130,810,580,450);
+    C=silkBrush;bow(1,silkTime);C=ctx;
+  }
+  silkFrame=requestAnimationFrame(flutterSilk);
+}
+function resumeSilk(){
+  if(!silkFrame&&!reduce&&garden.classList.contains('finished'))silkFrame=requestAnimationFrame(flutterSilk);
+}
+document.addEventListener('visibilitychange',resumeSilk);
+function bow(t,sec=0){
 const z=clamp((t-.758)/.242);if(!z)return;
 const wrap=ease(z/.28),tight=ease((z-.76)/.23);
 C.save();C.translate(420,912);
@@ -1487,28 +1521,56 @@ for(let s of [-1,1]){
 C.save();C.scale(s,1);
 let loop=ease((z-(s<0?.29:.46))/.38),cross=ease((z-.16)/.27);
 let reach=wrap*(280-156*loop+65*tight),drop=wrap*(38+245*loop-18*tight);
+const breeze=tight*Math.min(1,sec)*s*(12*Math.sin(sec*1.67+s*.54)+5*Math.sin(sec*2.83+s));
+reach+=breeze;drop+=breeze*.23;
 let silk=grad(0,0,reach,drop,['#9d2b4c','#f3839d','#ffd1d6','#ed6c8c','#ab3458']);
 C.save();C.translate((1-wrap)*-40,0);C.rotate((1-cross)*.42-.16*Math.sin(pi*cross));
-C.beginPath();C.moveTo(-12,-19*wrap);C.bezierCurveTo(145*wrap,-72*cross,reach*.45,drop*.86,reach+48*wrap,drop-16*wrap);
+C.beginPath();C.moveTo(-12,-19*wrap);C.bezierCurveTo(145*wrap,-72*cross,reach*.45-breeze*.52,drop*.86,reach+48*wrap,drop-16*wrap);
 C.lineTo(reach-10*wrap,drop+1);C.lineTo(reach-42*wrap,drop+40*wrap);
-C.bezierCurveTo(reach*.19,drop*.8,82*wrap,16,-14,18*wrap);C.closePath();C.fillStyle=silk;C.fill();C.restore();
+C.bezierCurveTo(reach*.19-breeze*.47,drop*.8,82*wrap,16,-14,18*wrap);C.closePath();C.fillStyle=silk;C.fill();
+C.strokeStyle='#86213e55';C.lineWidth=1.35;C.stroke();
+if(tight>0){
+  C.clip();C.globalAlpha=.54*tight;
+  C.beginPath();C.moveTo(20,6);C.bezierCurveTo(104,58,reach*.25-breeze*.43,drop*.84,reach-27,drop+24);
+  C.strokeStyle=grad(10,0,reach,drop,['#fff6d600','#fffbe8','#ffeedb22']);C.lineWidth=3.3;C.stroke();
+}
+C.restore();
 if(loop){C.rotate((1-loop)*.8-.08*Math.sin(pi*tight));C.scale(loop*(1.12-.12*tight),loop*(1.15-.15*tight));
 let silk=grad(5,0,205,20,['#9a2c4d','#ed7894','#ffd4d6','#ec7389','#b6365d']);
 path('M0 0 C150 -59 207 -140 211 -19 C217 97 117 44 0 8',silk,'#bf5570',1.5);
 path('M6 4 Q131 -17 175 -55 Q142 1 6 4','#ffdedc99');path('M15 5 Q145 0 189 16 Q157 56 15 5','#9a224777')}C.restore()}
 dot(0,0,wrap*(47-8*tight),grad(-40,0,40,0,['#b32c55','#ffb8bf','#e56486','#a52950']),wrap*(28+8*tight));C.restore();
 }
-function little(x,y,r,k,start,a,t){let q=ease((t-start)/.155);C.save();C.translate(x,y);C.rotate(a);let p=palettes[k];
-for(let j=0;j<5;j++){C.rotate(2*pi/5);dot(0,-r*(.15+.44*q),r*(.14+.31*q),p[2+j%2],r*(.24+.25*q),.24*(1-q))}
-dot(0,0,r*(.14+.1*q),'#ffc04c');dot(0,0,r*.10,'#953a33');C.restore()}
-function petal(r,k,a,q,j){
+function little(x,y,r,k,start,a,t){
+  const q=ease((t-start)/.155),p=palettes[k];
+  C.save();C.translate(x,y);C.rotate(a);
+  const wash=C.createRadialGradient(0,0,0,0,0,r);
+  wash.addColorStop(0,p[0]);wash.addColorStop(.38,p[2]);wash.addColorStop(1,p[3]);
+  for(let j=0;j<5;j++){
+    C.rotate(2*pi/5);
+    const open=q*(.96+.04*Math.cos(j*2.7+a));
+    dot(0,-r*(.15+.44*open),r*(.14+.31*open),wash,r*(.24+.25*open),.24*(1-open));
+    if(open>.12){
+      C.beginPath();C.moveTo(0,-.17*r);
+      C.quadraticCurveTo(-.11*r,-.38*r,.05*r,-(.27+open*.46)*r);
+      C.strokeStyle='#fff9eb96';C.lineWidth=.046*r;C.stroke();
+    }
+  }
+  dot(0,0,r*(.14+.1*q),'#ffc04c');
+  dot(0,0,r*.10,'#953a33');
+  dot(-.08*r,-.12*r,.067*r,'#fff4c4');
+  C.restore();
+}
+function petal(r,k,a,q,j,phase){
 const P=palettes[k],orch=k===3,big=orch&&(j===1||j===4),L=r*(orch?(big?1.09:.89):(j%2?.91:1)),W=L*(orch?(big?.62:.44):(j%2?.36:.29));
 const co=Math.cos(a),si=Math.sin(a),s=Math.sin(q*pi/2),lift=Math.cos(q*pi/2);
 function at(u,v){
 let width=W*Math.pow(Math.max(0,Math.sin(pi*Math.pow(u,orch?1.6:1.21))),orch?.44:.81)*(.46+.54*s);
-let bend=L*(.055*Math.sin(u*pi)*Math.sin(j*4)+.04*u*u*lift),across=v*width+bend;
+let bend=L*(.06*Math.sin(u*pi)*Math.sin(j*4+phase)+.055*u*u*lift+.022*Math.sin(u*8+j)*u*s),across=v*width+bend;
 let reach=L*(u*(.17+.89*s)-.12*s*u**5+.05*lift*Math.sin(u*pi));
 let z=L*(lift*(.82*u+.1*Math.sin(pi*u))+.16*Math.sin(pi*u)*s-.115*s*u**6+.10*v*v*Math.sin(pi*u));
+// A rolled lip relaxes later than the base of each petal.
+z+=L*(.052*Math.sin(q*pi)*u**4+.024*s*u**3*Math.sin(phase+v*3+j));
 return [si*reach+across*co,-co*reach*.86+across*si*.86-z*.84]}
 let shape=new Path2D();shape.moveTo(0,0);
 for(let u=1;u<=52;u++)shape.lineTo(...at(u/52,-1));for(let u=51;u>=0;u--)shape.lineTo(...at(u/52,1));
@@ -1519,13 +1581,34 @@ C.shadowColor = orch ? '#8a295733' : '#75234037';
 C.shadowBlur = 16;
 C.shadowOffsetX = 5;
 C.shadowOffsetY = 10;
+C.globalAlpha=.92+.06*q;
 C.fillStyle = grad(0,0,...tip,colors);
 C.fill(shape);
 C.restore();
 C.strokeStyle='#8c34443d';C.lineWidth=.95;C.stroke(shape);
 C.save();C.clip(shape);
-for(let n=-8;n<=8;n++){
-let v=n/8,vein=new Path2D();vein.moveTo(0,0);for(let i=1;i<=22;i++)vein.lineTo(...at(i/22,v));C.strokeStyle=n===0?'#fff5cfab':n%2?'#ffffff49':'#8a254021';C.lineWidth=n===0?2.6:1.15;C.stroke(vein)}
+// Fine veins branch from the midrib and follow the moving petal surface.
+for(let n=-7;n<=7;n++){
+  const v=n/7.6,vein=new Path2D();
+  const end=.87+.1*Math.sin(n*5.4+j);
+  vein.moveTo(0,0);
+  for(let i=1;i<=16;i++){
+    const u=i*end/16;
+    vein.lineTo(...at(u,v*(.46+.56*Math.sin(pi*u))+.024*Math.sin(11*u+n)));
+  }
+  C.strokeStyle=n===0?'#fffbd49f':n%2?'#ffffff64':'#8a25402b';
+  C.lineWidth=n===0?2.45:.98;C.stroke(vein);
+  if(n!==0&&n%2===0){
+    const u=.29+.18*Math.sin(n+j),twig=new Path2D();
+    twig.moveTo(...at(u,v*.92));
+    twig.quadraticCurveTo(...at(u+.18,v*1.18),...at(u+.38,v*1.31));
+    C.strokeStyle='#fff6e666';C.lineWidth=.85;C.stroke(twig);
+  }
+}
+const edge=new Path2D();
+edge.moveTo(...at(.34,-.94));
+for(let i=18;i<=50;i++)edge.lineTo(...at(i/50,-.94));
+C.strokeStyle='#fff9dc8c';C.lineWidth=1.8;C.stroke(edge);
 const sheen=C.createRadialGradient(tip[0]*.63,tip[1]*.63,0,tip[0]*.63,tip[1]*.63,r*.66);
 sheen.addColorStop(0,'#fff8ed35');sheen.addColorStop(.72,'#fff6ee00');sheen.addColorStop(1,'#74062318');
 C.fillStyle=sheen;C.fill(shape);
@@ -1536,9 +1619,22 @@ function flower(x,y,r,k,start,tilt,t,surface=ctx){
 C=surface;
 C.save();C.translate(x,y);C.rotate(tilt);let q=clamp((t-start)/.24),orch=k===3,count=orch?5:6;
 let order=Array.from({length:count},(_,j)=>j).sort((a,b)=>Math.cos(b*2*pi/count)-Math.cos(a*2*pi/count));
-for(let j of order){let v=ease((q-(j%2)*.13-(j%3)*.035)/.79);petal(r,k,j*2*pi/count+(k===2?.35:0),v,j)}
+const phase=start*27+tilt*5;
+for(let j of order){
+  const delay=(orch ? ((j===1||j===4) ? .11 : .025) : .095*(j%2))+.052*(1+Math.sin(j*4.2+phase));
+  const span=.69+.08*Math.cos(phase+2.17*j);
+  const v=ease((q-delay)/span);
+  const angle=j*2*pi/count+(k===2?.35:0)+.041*Math.sin(phase+j*3.6)+.14*(1-v)*Math.cos(phase+j);
+  petal(r,k,angle,v,j,phase);
+}
 let u=ease((q-.34)/.6);
-if(orch){C.scale(.12+.88*u,.12+.88*u);C.scale(r/145,r/145);path('M0 -7 C-43 -45 -63 4 -28 19 Q-36 55 -7 42 Q6 60 20 40 Q52 25 24 11 C55 -18 13 -39 0 -7',grad(0,-20,0,47,['#fff7dd','#ffb84d','#ab0a50','#81144d']));dot(0,-7,11,'#fff4d9',16);dot(0,10,7,'#e1a018')}
+if(orch){C.scale(.12+.88*u,.12+.88*u);C.scale(r/145,r/145);path('M0 -7 C-43 -45 -63 4 -28 19 Q-36 55 -7 42 Q6 60 20 40 Q52 25 24 11 C55 -18 13 -39 0 -7',grad(0,-20,0,47,['#fff7dd','#ffb84d','#ab0a50','#81144d']));dot(0,-7,11,'#fff4d9',16);dot(0,10,7,'#e1a018');
+for(let side of [-1,1]){
+  C.save();C.scale(side,1);
+  path('M3 5 Q13 -4 31 -7 Q21 13 10 14 L7 23 Q2 18 3 5',grad(0,-8,0,22,['#fff5ce','#ffbd5b','#9c1255']));
+  for(let i=0;i<6;i++)dot(9+i*2.6,3+3*Math.sin(i*2),1.18,'#8b1547',1.8);
+  C.restore();
+}}
 else{dot(0,0,5+u*7,'#f5ba54');for(let j=0;j<6;j++){let a=j*2.4,x=Math.sin(a)*r*.29*u,y=-(.22+.16*Math.cos(a))*r*u;C.beginPath();C.moveTo(0,0);C.quadraticCurveTo(x*.54,y*.42,x,y);C.strokeStyle='#f9d99b';C.lineWidth=2.8;C.stroke();dot(x,y,3.8*u,'#733223',10*u,a*.35)}}
 C.restore();C=ctx}
 const meadow=$('#meadow'),G=meadow.getContext('2d');
@@ -1611,12 +1707,14 @@ if(t<=.51||!bloom.grass){grass(t);bloom.grass=t>=.49}
 if(t<.62||!bloom.cached){seed=55;sprigs=[];base();if(t>=.62){let b=under.getContext('2d');b.clearRect(0,0,under.width,under.height);b.drawImage(vase,0,0);bloom.cached=true}}else C.drawImage(under,0,0,840,1260);
 for(let s of sprigs){let q=ease((t-s[6])/.075);if(q)little(s[0],s[1],s[2]*q,s[3],s[4],s[5],u)}
 for(let [x,y,r,k,start,a] of mainFlowers){let arrive=.035+.035*(1+Math.sin(x*4))+.23+(900-y)*.00016,q=ease((t-arrive)/.075);if(q)bloomHead(x,y,r*q,k,start,a,u)}
-bow(t)}
+silkBrush.clearRect(130,810,580,450);
+if(t===1){C=silkBrush;bow(1);C=ctx}
+else bow(t)}
 const butterfly = $('.flutter.blue');
 let landing;
 function landOnLily() {
   const approach = getComputedStyle(butterfly).transform;
-  garden.classList.add('finished');
+  garden.classList.add('finished');resumeSilk();
   if (reduce) return;
   landing = butterfly.animate([
     {transform: approach},
@@ -1629,7 +1727,7 @@ function landOnLily() {
 bloom(0);
 grow.onclick=vase.onclick=async()=>{
 if(grow.disabled)return;
-landing?.cancel();
+landing?.cancel();cancelAnimationFrame(silkFrame);silkFrame=silkLast=silkTime=0;
 started=true;grow.disabled=true;grow.title='Показать весь букет';garden.classList.remove('finished');garden.classList.add('opening');
 caption.textContent='Этот сад растёт для тебя…';$('#grow span').textContent='Показать весь букет';
 let start=performance.now();grow.disabled=false;
@@ -1717,15 +1815,55 @@ function drawFlock(c,w,h,t,seconds) {
 
 // Looking down into the meadow moves the valley less than the nearby bank.
 function tilt(t) { return ease((t-.29)/.37) }
+// Shade each cloud once. The rim follows the painted alpha, fading out
+// before the edge of its crop so the sky never shows a rectangular seam.
+const cloudBanks=new Map();
+function cloudBank(sy,height){
+  if(cloudBanks.has(sy))return cloudBanks.get(sy);
+  const a=document.createElement('canvas');a.width=1536;a.height=height;
+  const b=a.getContext('2d');
+  b.drawImage(cloudSheet,0,sy,1536,height,0,0,1536,height);
+  const shade=b.createLinearGradient(0,0,0,height);
+  shade.addColorStop(0,'#ffefe48a');shade.addColorStop(.46,'#ffdda311');
+  shade.addColorStop(.82,'#724f8b5a');shade.addColorStop(1,'#472e784d');
+  b.globalCompositeOperation='source-atop';b.fillStyle=shade;b.fillRect(0,0,1536,height);
+  const rim=document.createElement('canvas');rim.width=1536;rim.height=height;
+  const r=rim.getContext('2d');
+  r.drawImage(a,0,0);r.globalCompositeOperation='destination-out';r.drawImage(a,10,14);
+  r.globalCompositeOperation='source-in';r.fillStyle='#ffedbb';r.fillRect(0,0,1536,height);
+  b.globalAlpha=.46;b.drawImage(rim,0,0);b.globalAlpha=1;
+  b.globalCompositeOperation='destination-in';
+  for(const [x,y] of [[1536,0],[0,height]]){
+    const mask=b.createLinearGradient(0,0,x,y);
+    mask.addColorStop(0,'transparent');mask.addColorStop(x ? .055 : .12,'black');
+    mask.addColorStop(x ? .945 : .88,'black');mask.addColorStop(1,'transparent');
+    b.fillStyle=mask;b.fillRect(0,0,1536,height);
+  }
+  cloudBanks.set(sy,a);return a;
+}
+// Two shallow banks of mist follow the valley contours at different depths.
+const veils=[0,1].map(level=>{
+  const a=document.createElement('canvas');a.width=1536;a.height=360;
+  const b=a.getContext('2d');
+  for(let i=0;i<38;i++){
+    const u=i/37,x=1536*u;
+    const y=243-154*Math.pow(Math.abs(2*u-1),1.6)+10*Math.sin(16*u+level*4)+7*Math.cos(i*2.7);
+    b.save();b.translate(x,y);b.scale(152+33*Math.cos(i),26+14*Math.sin(i*1.67+level));
+    const mist=b.createRadialGradient(0,0,0,0,0,1);
+    mist.addColorStop(0,level?'#ccd9ff6b':'#ffe1d285');mist.addColorStop(1,'transparent');
+    b.globalAlpha=Math.sin(pi*u)**.67;
+    b.fillStyle=mist;b.fillRect(-1,-1,2,2);b.restore();
+  }
+  return a;
+});
 function drawDusk(t,sec){
 let w=sunset.clientWidth,h=sunset.clientHeight;if(!w||!h)return;
 const c=painter;
 if(sw!==w||sh!==h){sw=w;sh=h;resolution(panorama,w,h)}
 const camera=tilt(t);
-const mh=h*.84,mw=mh*1.5,zoom=1+.075*camera;
-const foot=h*(1+.139*(1-camera));
-// Set the sun against the changing height of the painted ridge.
-const ridge = foot-mh*zoom*.565 + h*.177*ease((t-.45)/.32);
+const mw=h*1.26,zoom=1+.014*camera;
+// The camera passes the near bank while the distant skyline barely shifts.
+const ridge=h*(.627+.026*camera);
 const descent = ease((t-.15)/.56);
 const sunY = h*.208 + (ridge-h*.208+h*.065)*descent;
 const sunX = w*.5 - Math.min(w*.26,h*.205)*(1-.19*descent);
@@ -1765,13 +1903,19 @@ if(cloudSheet.naturalWidth){
 for(let [i,[sy,hh,x,y,size,vel,al]] of [[0,242,.23,.105,.95,.084,.74],[245,450,.91,.26,.88,.12,.98],[245,450,-.11,.38,.84,.105,.86],[714,310,.44,.47,1.16,.071,.68],[0,242,.82,.53,.73,.11,.73]].entries()){
 let cw=Math.max(w*.83,h*.84)*size,ch=cw*hh/1536;
 c.globalAlpha=al*(1-.64*violet-.28*blue)*(.67+.33*violet);
-c.drawImage(cloudSheet,0,sy,1536,hh,w*x-cw/2+cw*.14*Math.sin(sec*vel+i*2.7),h*(y-.055*camera)-ch/2+h*.014*Math.cos(sec*.16+i),cw,ch)}}
+const depth=i===0 ? .34 : i===3 ? .58 : 1;
+c.drawImage(cloudBank(sy,hh),w*x-cw/2+cw*.096*Math.sin(sec*vel*depth+i*2.7),h*(y-.028*camera*depth)-ch/2+h*.009*Math.cos(sec*.16+i),cw,ch)}}
 drawFlock(c,w,h,t,sec);
 if(mountains.naturalWidth){
   const sceneWidth=Math.max(w*zoom,mw*zoom);
-  const sceneHeight=Math.max(h*.7,sceneWidth*2/3*(1-.64*ease((t-.55)/.27)));
+  const sceneHeight=Math.min(h*1.1,sceneWidth*2/3);
   c.globalAlpha=1-ease((t-.68)/.21);
   c.drawImage(mountains,(w-sceneWidth)/2,ridge-.435*sceneHeight,sceneWidth,sceneHeight);
+  for(let n=0;n<2;n++){
+    c.globalAlpha=(.39-.11*n)*ease((t-.18)/.21)*(1-ease((t-.67)/.19));
+    const drift=.022*Math.sin(sec*(.073+n*.041)+n*3);
+    c.drawImage(veils[n],w*(-.043+drift),ridge+sceneHeight*(-.127+n*.056+.005*Math.cos(sec*.18+n)),w*1.086,sceneHeight*.267);
+  }
 }
 let layer=c.createLinearGradient(0,h*.36,0,h);layer.addColorStop(0,'#19175200');layer.addColorStop(.7,'#19194d');layer.addColorStop(1,'#0e1840');c.globalAlpha=.76*violet+.16*blue;c.fillStyle=layer;c.fillRect(0,0,w,h);
 c.globalCompositeOperation='screen';
@@ -1814,7 +1958,7 @@ let t=clamp((pin-journey.getBoundingClientRect().top)/distance);
 tintPage(t);
 const put=(key,value)=>journey.style.setProperty('--'+key,value);
 let day=1-ease((t-.055)/.225),dusk=ease((t-.4)/.33),night=ease((t-.69)/.245);
-duskAt(t);put('day',day);put('rose-light',ease(t/.22));put('dusk',dusk);put('night',night);put('bank',ease((t-.36)/.155));put('grass',1-ease((t-.50)/.29));put('word',ease((t-.865)/.13));put('light',1-.66*ease((t-.36)/.39));put('hue',(-41*dusk)+'deg');
+duskAt(t);if(t<.28)resumeSilk();put('day',day);put('rose-light',ease(t/.22));put('dusk',dusk);put('night',night);put('bank',ease((t-.36)/.155));put('grass',1-ease((t-.50)/.29));put('word',ease((t-.865)/.13));put('light',1-.66*ease((t-.36)/.39));put('hue',(-41*dusk)+'deg');
 put('lift',reduce?'0px':(-ease(t/.31)*7)+'svh');put('settle',ease((t-.035)/.31));put('warm',Math.sin(pi*clamp(t/.31)));put('near',.91+.09*ease((t-.7)/.27));
 setDelivery(t);
 syncGift();
@@ -1822,6 +1966,7 @@ journey.classList.toggle('ready',t>.86);nightPage.inert=t<=.86;garden.inert=t>.2
 }
 let pending=false;addEventListener('scroll',()=>{if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;updateDay()})}},{passive:true});addEventListener('resize',measureDay);addEventListener('pageshow',measureDay);
 const gift=$('#flight'),pen=gift.getContext('2d'),rabbit=$('.grey'),pair=$('#pair');
+let embrace=0;
 let flying=false,launch=0,lastMoment=0,orbit=0,trace=0,flightFrame=0,trail=[],progress=0;
 function resizeGift(){fit(gift);trail=[];if(flying&&reduce)paintGift(performance.now())}
 resizeGift();addEventListener('resize',resizeGift);
@@ -1879,7 +2024,7 @@ const cx=W/2,cy=n.top+n.height*.335,scale=Math.min(3.85,n.height*.00206,W*.00455
 x=mix(x,cx,toSky)+Math.sin(toSky*pi)*Math.min(68,W*.12);y=mix(y,cy+32*scale,toSky)-Math.sin(toSky*pi)*H*.045;
 x=mix(b.left+b.width*.39,x,launchP)-Math.sin(launchP*pi)*38;y=mix(b.top+b.height*.59,y,launchP)-Math.sin(launchP*pi)*45;
 if(trace===1 && target>.89){
-  const halfWidth=36*scale+48,halfHeight=32*scale+48;
+  const halfWidth=65*scale+60,halfHeight=61*scale+60;
   pen.clearRect(cx-halfWidth,cy-halfHeight,halfWidth*2,halfHeight*2);
 }else pen.clearRect(0,0,W,H);
 if(!flying){
@@ -1891,11 +2036,22 @@ if(!flying){
 if(target>.89&&t>.88)trace=reduce?1:Math.min(1,trace+dt/2.45);else trace=0;
 showWish(trace===1);
 if(trace>0){
+const shine=embrace*ease((trace-.78)/.22);
+if(shine>0){
+  const radius=60*scale;
+  const bloom=pen.createRadialGradient(cx,cy,0,cx,cy,radius);
+  bloom.addColorStop(0,'#ffbc6942');bloom.addColorStop(.58,'#ffcc7c33');bloom.addColorStop(1,'#ffcd7200');
+  pen.save();pen.globalAlpha=shine;pen.fillStyle=bloom;pen.fillRect(cx-radius,cy-radius,radius*2,radius*2);pen.restore();
+}
 let f=trace*points.length,idx=Math.min(points.length-1,Math.floor(f)),k=f-idx;
 let point=i=>[cx+points[i%points.length][0]*scale,cy+points[i%points.length][1]*scale];
 let start=point(idx),end=point(idx+1);x=mix(start[0],end[0],k);y=mix(start[1],end[1],k);
-pen.beginPath();pen.moveTo(...point(0));for(let i=1;i<=idx;i++)pen.lineTo(...point(i));pen.lineTo(x,y);pen.strokeStyle='#ffefc6d9';pen.lineWidth=1.35*Math.max(1,H/810);pen.shadowBlur=7*Math.max(1,H/810);pen.shadowColor='#ffe6a5';pen.stroke();pen.shadowBlur=0;
-for(let i=0;i<=idx;i++){let [sx,sy]=point(i);spark(sx,sy,((i%3?4.7:6.4)+.8*Math.sin(tick*2+i))*Math.max(1,H/810),.96)}
+pen.beginPath();pen.moveTo(...point(0));for(let i=1;i<=idx;i++)pen.lineTo(...point(i));pen.lineTo(x,y);pen.strokeStyle='#ffefc6d9';pen.lineWidth=(1.35+.86*shine)*Math.max(1,H/810);pen.shadowBlur=(7+10*shine)*Math.max(1,H/810);pen.shadowColor='#ffe6a5';pen.stroke();pen.shadowBlur=0;
+for(let i=0;i<=idx;i++){let [sx,sy]=point(i);if(shine>0){
+  pen.save();pen.globalAlpha=shine*.78;pen.shadowBlur=15;pen.shadowColor='#ffbf5d';
+  pen.fillStyle='#ffda91';pen.beginPath();pen.arc(sx,sy,2.45*scale,0,pi*2);pen.fill();pen.restore();
+}
+spark(sx,sy,((i%3?4.7:6.4)+.8*Math.sin(tick*2+i))*Math.max(1,H/810)*(1+.44*shine),.96)}
 }
 if(!reduce&&trace<1&&(flying||target>.62)){trail.push([x,y,now]);trail=trail.filter(z=>now-z[2]<410);for(let i=0;i<trail.length;i+=3){let [tx,ty,ts]=trail[i];let life=1-(now-ts)/410;spark(tx,ty,3.8*life,life*.76)}}
 else trail=[];
@@ -1969,6 +2125,23 @@ const y0=h*(depth+.032*wave(cycle*4.2));
 const reach=span*(.17+.41*strength);
 streak(u,start,y0,dir*reach,h*(.08+.13*strength+.04*wave(phase)),cos(phase)>.68,strength);
 }
+// Short, staggered showers drift down either side of the lettering.
+function shower(t){
+  if(t<0||motion.matches)return;
+  const cycle=Math.floor(t/24),age=t-cycle*24;
+  if(age>3.9)return;
+  const dir=cycle%2?1:-1;
+  for(let i=0;i<7;i++){
+    const phase=i*2.37+cycle*4.25;
+    const u=(age-i*.383-.093*wave(phase))/(1.02+.27*cos(phase));
+    if(u<=0||u>=1)continue;
+    const x=w*(.5-dir*(.27+.18*wave(phase)));
+    const y=h*(.249+.058*cos(phase*1.13));
+    const length=Math.min(w*.24,h*.47)*(.74+.26*wave(phase*1.52));
+    streak(u,x,y,dir*length,length*(.47+.09*cos(phase)),i===2,.53+.31*wave(phase)**2);
+  }
+}
+let showerStart=null;
 function ribbons(t){
 g.save();g.globalCompositeOperation='lighter';
 for(let n=0;n<3;n++){
@@ -2178,11 +2351,17 @@ function rig(stage){
     precision mediump float;
     uniform sampler2D coat;
     uniform float rim;
+    uniform float moon;
     varying vec2 uv;
     void main(){
       vec4 c=texture2D(coat,uv);
       float warmth=rim*(1.-smoothstep(.20,.84,uv.x*.62+uv.y*.64));
       c.rgb+=(vec3(c.a)-c.rgb)*vec3(.69,.33,.088)*warmth;
+      // Respect premultiplied alpha on fine hairs and translucent ear tips.
+      float sheen=1.-smoothstep(.05,.96,uv.y*.73+(1.-uv.x)*.46);
+      c.rgb*=vec3(1.,1.-.065*warmth,1.-.14*warmth);
+      c.rgb*=mix(vec3(1.),vec3(.86,.913,.996),moon);
+      c.rgb+=(vec3(c.a)-c.rgb)*vec3(.092,.205,.41)*moon*(.19+.81*sheen);
       gl_FragColor=c;
     }`);
   gl.linkProgram(program);
@@ -2215,12 +2394,12 @@ function rig(stage){
     return tex;
   });
   const pose=gl.getUniformLocation(program,'pose'),ears=gl.getUniformLocation(program,'ears');
-  const sun=gl.getUniformLocation(program,'rim');
+  const sun=gl.getUniformLocation(program,'rim'),moonlight=gl.getUniformLocation(program,'moon');
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   gl.viewport(0,0,stage.width,stage.height);
-  return (poses,rim)=>{
+  return (poses,rim,moon)=>{
     gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform1f(sun,rim);
+    gl.uniform1f(sun,rim);gl.uniform1f(moonlight,moon);
     for(const i of [1,0]){
       const b=poses[i];
       gl.bindTexture(gl.TEXTURE_2D,textures[i]);
@@ -2250,7 +2429,7 @@ function preparePair(forceCanvas=false){
     next=document.createElement('canvas');
     next.width=2048;next.height=1982;
     const c=next.getContext('2d');c.scale(2048/620,1982/600);
-    drawPair=(poses,rim)=>{
+    drawPair=(poses,rim,moon)=>{
       c.clearRect(0,0,620,600);
       for(const i of [1,0]){
         const b=poses[i];
@@ -2259,6 +2438,12 @@ function preparePair(forceCanvas=false){
         c.scale(1+.003*b.breath,1+.0035*b.lift);
         c.drawImage(coats[i],-309,-540,620,600);
         c.restore();
+      }
+      if(moon>0){
+        c.save();c.globalCompositeOperation='source-atop';c.globalAlpha=moon;
+        const light=c.createLinearGradient(489,0,224,587);
+        light.addColorStop(0,'#cadbff50');light.addColorStop(1,'#414a942c');
+        c.fillStyle=light;c.fillRect(0,0,620,600);c.restore();
       }
       if(rim>0){
         c.save();c.globalCompositeOperation='source-atop';
@@ -2286,7 +2471,7 @@ $('#miss').addEventListener('click',()=>{
   if(!active)return;
   if(motion.matches){
     hugAt=clock-1.6;releaseAt=clock+3.45;
-    paint(clock);return;
+    paint(clock);paintGift(performance.now());return;
   }
   // Holding a second beat should never make either rabbit jump back.
   if(clock>releaseAt)hugAt=clock-Math.max(0,1.3-(clock-releaseAt)*.74);
@@ -2313,8 +2498,11 @@ function poseAt(t,i){
   return {close,breath,lift,earA:listen(0)+(i?.039:0)*close,earB:listen(1)-(i?0:.047)*close};
 }
 function animatePair(t){
-  const rim=ease((sunsetT-.36)/.12)*(1-ease((sunsetT-.56)/.15));
-  drawPair([poseAt(t,0),poseAt(t,1)],rim);
+  const rim=ease((sunsetT-.36)/.12)*(1-ease((sunsetT-.55)/.21));
+  const moon=ease((sunsetT-.57)/.34);
+  const poses=[poseAt(t,0),poseAt(t,1)];
+  embrace=(poses[0].close+poses[1].close)*.5;
+  drawPair(poses,rim,moon);
 }
 function rabbits(t){
   const camera=tilt(sunsetT), approach=(.78+.22*camera);
@@ -2393,7 +2581,7 @@ function undergrowth(t,p){
       g.save();
       g.globalAlpha=.72*dusk;
       g.translate(w*(.5+side*(.49-.028*Math.floor(i/2))),h*1.04);
-      g.rotate(.05*wave(t*1.15+i*1.68));
+      g.rotate(.039*wave(t*1.41+i*1.68)+.046*wave(t*1.19-side*w/h*2.6));
       g.scale(-side,1);
       g.drawImage(coolHerbs[(i>>1)%2],-.15*length,-length,.72*length,length);
       g.restore();
@@ -2426,13 +2614,17 @@ function foreground(t){
       const length=h*height*(1-open*(row ? .10 : .19)-part*(row ? .10 : .40));
       const root=x+side*part*h*(row ? 0 : .132);
       const base=h*(1.022+.052*(1-rise)+.02*shade-row*part*.022)+length*(.075+.065*wave(phase*2.21));
-      const wind=.039*wave(1.43*t-d*5.7)+.018*wave(2.42*t+phase);
+      // A travelling gust moves several stems together, then dies down.
+      const sweep=wave(t*1.23-d*5.2-row*.46);
+      const gust=(.5+.5*sweep)**3;
+      const wind=(.032+.018*row)*wave(t*(1.46+row*.36)-d*6.4)
+                +(.086+.034*row)*(gust-.28)+.014*wave(2.54*t+phase);
       const lean=.125*wave(phase*2.68)+side*part*(row ? .09 : .29)+wind;
       const direction=wave(phase+.42)>0?1:-1;
       const sprig=layers[(i+2+row+(i%5===0 ? 1 : 0))%2];
       g.save();
       g.globalAlpha=visibility*(row ? .97 : .82)*(1-.42*shade);
-      g.translate(root,base);
+      g.translate(root,base+row*h*.007*gust);
       g.rotate(lean);
       g.scale(direction,1);
       g.drawImage(sprig,-.151*length,-length,.75*length,length);
@@ -2451,8 +2643,12 @@ night.addColorStop(0,'#03092b');night.addColorStop(.34,'#0c1c56');night.addColor
 g.fillStyle=night;g.fillRect(0,0,w,horizon+1);
 g.globalCompositeOperation='lighter';
 for(let i=0;i<2;i++){
-g.globalAlpha=.63+.12*wave(t*.23+i*3);
-g.drawImage(i?haze:dustSky,-w*.16+w*(i?.035:.074)*wave(t*(i?.057:.124)+i*2),h*(.025+i*.028+.023*cos(t*.117+i)),w*1.32,h*.65)}
+g.globalAlpha=.65+.075*wave(t*.145+i*3);
+const depth=i ? .58 : 1;
+const drift=wave(t*.066*depth+i*2);
+g.save();g.translate(w*.5,h*.34);g.rotate(.014*drift);
+g.drawImage(i?haze:dustSky,w*(-.66+.055*depth*drift),h*(-.305+i*.028+.014*cos(t*.083+i)),w*1.32,h*.65);
+g.restore()}
 ribbons(t);
 // Pinpoint stars, larger stars and the two drifting clouds move independently.
 for(let s of fieldStars){
@@ -2466,6 +2662,10 @@ for(let s of stars){let a=(.5+.5*wave(s.phase+t*s.speed*1.48))**3,x=w*((s.x+t*.0
 dot(x,y,s.r*(.28+.28*a)*unit,'#deeeff',.26+.73*a);
 if(s.r>2){glow(blue,x,y,15*unit,a*.76);g.fillStyle='#fffaea';g.globalAlpha=a*.91;let radius=s.r*(1+a*.78);g.fillRect(x-.45,y-radius,.9,2*radius);g.fillRect(x-radius*.78,y-.45,1.56*radius,.9)}}
 meteor(t,1.75,4.85,.44,-1,.215);meteor(t,3.52,6.17,-.455,1,.265);meteor(t,5.55,8.52,.38,-1,.285);meteor(t,5.94,10.5,.51,-1,.25);
+if(sunsetT>.91){
+  if(showerStart===null)showerStart=t+7.5;
+  shower(t-showerStart);
+}else showerStart=null;
 wishes=wishes.filter(r=>t-r.at<1.6);for(let r of wishes){let u=(t-r.at)/1.55;streak(u,r.x,r.y,r.dx,r.dy,true);glow(white,r.x,r.y,24*unit,Math.max(0,1-u*5))}
 g.globalCompositeOperation='destination-in';g.globalAlpha=1;
 let fade=g.createLinearGradient(0,horizon-h*.052,0,horizon);fade.addColorStop(0,'#000');fade.addColorStop(1,'transparent');g.fillStyle=fade;g.fillRect(0,0,w,h);g.restore()}
@@ -2532,8 +2732,8 @@ function sync() {
     size();
     wishes = [];
     pulse = null;
-    hugAt=releaseAt=-10;
-    clock = 0;
+    hugAt=releaseAt=-10;embrace=0;
+    clock = 0;showerStart=null;
   }
   // With reduced motion, keep the same framing on each viewport without a loop.
   if (motion.matches) {
