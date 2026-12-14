@@ -263,6 +263,9 @@ header p {
   font-size: clamp(16px,2.22svh,21px);
   color: #683647;
 }
+.bunny-greeting {display:flex;flex-direction:column;align-items:center;min-width:0}
+.dedication {width:min(68vw,21em);font:500 clamp(17px,2.4vh,24px)/1.23 var(--display)}
+.dedication i {display:block;margin-bottom:.22em;font-size:1.37em;line-height:1.1}
 #pair {
   position: relative;
   margin: clamp(12px,2.1svh,24px) 0 clamp(16px,2.35svh,25px);
@@ -909,7 +912,9 @@ html:has(dialog[open]) { overflow: hidden }
   h1 .writing #scriptName {width:5.04em}
   header p {max-width:18.8em;font-size:clamp(17px,min(1.7vw,2.95vh),34px);line-height:1.45}
   header .swash {margin:2.6vh auto;height:3vh}
-  #pair {grid-column:2;grid-row:1/3;margin:0}
+  .bunny-greeting {grid-column:2;grid-row:1/3;width:100%;gap:1.5vh}
+  .dedication {width:100%;max-width:17em;font-size:clamp(16px,min(1.72vw,2.96vh),37px)}
+  #pair {margin:0}
   .row {width:min(27vw,52vh,670px)}
   #hint {font-size:clamp(18px,min(1.72vw,3vh),32px); margin-top:1.2em}
   #pair:hover .keepsake {filter:drop-shadow(0 2px 13px #fa5c66)}
@@ -970,8 +975,8 @@ html:has(dialog[open]) { overflow: hidden }
   h1 {font-size:min(5.43vw,9.6vh);margin-top:2.5vh}
   header p {font-size:clamp(17px,min(1.82vw,3.06vh),39px);max-width:18.5em}
   header .swash {margin:2.05vh auto}
-  .row {width:min(29.3vw,54vh,765px)}
-  #hint {margin-top:.9em;font-size:clamp(18px,min(1.85vw,3.16vh),40px)}
+  .row {width:min(29.3vw,47vh,765px)}
+  #hint {margin-top:.64em;font-size:clamp(18px,min(1.85vw,3.16vh),40px)}
   #toGarden {font-size:clamp(19px,3.15vh,41px)}
   .edge {width:min(19.2vw,40vh)}
   .edge::before {left:-48%;top:3%;width:128%}
@@ -1042,6 +1047,9 @@ footer.separate .sky.panorama #valley {display:block}
     </svg>
     <p>Если бы за каждую мою мысль о тебе распускался цветок, здесь бы уже вырос целый сад.</p>
   </header>
+  <div class="bunny-greeting">
+    <p class="dedication"><i>Люблю тебя всем сердцем.</i>
+      Искренне рад, что ты у меня есть,<br>такая прекрасная девочка.</p>
   <button id="pair" type="button">
     <span class="row">
       <span class="art grey" role="img" aria-label="Серый зайчик с красным сердечком">
@@ -1135,6 +1143,7 @@ footer.separate .sky.panorama #valley {display:block}
     </span>
     <span id="hint">Нажми на сердечко</span>
   </button>
+  </div>
   <a id="toGarden" href="#garden">Твой букет <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v19 M5 14l7 7 7-7"/></svg></a>
 </section>
 <div class="bridge" aria-hidden="true"><img alt="" width="1024" height="1536" src="assets/lilies-hd.webp"><img alt="" width="1024" height="1536" src="assets/orchids-hd.webp"><svg viewBox="0 0 840 94" fill="none" aria-hidden="true">
