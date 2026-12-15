@@ -199,7 +199,7 @@ small::after { transform: scaleX(-1) }
   background: linear-gradient(transparent 78%,var(--paper)),
     radial-gradient(ellipse at 50% 49%, #fffef6 26%,#fff5ed 60%,#fbded8);
 }
-#cover::before, #garden::before, #note::before {
+#cover::before, #garden::before, .sheet::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -667,120 +667,88 @@ footer.constellation:not(:has(.unsealing)) #wish {
   90% { transform: translate(-1vw,-2svh) rotate(-5deg) }
   100% { transform: translate(0,0) rotate(5deg) }
 }
-.envelope {
+/* One set of paper folds travels from the button into the dialog. */
+.mail-art, .mail-art > span, .fold, .fold-face, .wax {
   position: absolute;
+  display: block;
   inset: 0;
-  background: linear-gradient(#d09c70,#ffeccc);
-  box-shadow: 0 5px 16px #2c0f1f85, 0 0 28px #ffcd724d;
-  border-radius: 5%;
-  perspective: 700px;
-  transition: box-shadow .4s, scale .3s;
+  pointer-events: none;
 }
-#lastLetter:hover .envelope { scale: 1.045; box-shadow: 0 5px 12px #30132785,0 0 24px #ffd787ad }
-.envelope > span { position: absolute; display: block }
-.insert {
-  inset: 7% 7% 4%;
-  border-radius: 3%;
-  background: #fffaf0;
-  box-shadow: 0 -1px 5px #7f492638;
+.mail-art svg { display: block; width: 100%; height: 100%; overflow: visible }
+#lastLetter .mail-art { transition: transform .32s cubic-bezier(.2,.8,.25,1) }
+#lastLetter:is(:hover,:focus-visible) .mail-art { transform: translateY(-4%) scale(1.065) }
+#lastLetter:active .mail-art { transform: scale(.98) }
+.mail-back {
+  z-index: 0;
+  border-radius: 2.4% / 3.6%;
+  background: linear-gradient(165deg,#973847,#661b35 75%);
+  box-shadow: 0 5px 16px #2c0f1f88, 0 0 24px #ffcd724d;
 }
-.insert::after {
-  content: "";
-  position: absolute;
-  inset: 5%;
-  border: 1px solid #deb886;
-  background: linear-gradient(#b3696580 0 0) center 62%/68% 1px no-repeat,
-              linear-gradient(#b3696580 0 0) center 74%/59% 1px no-repeat;
-}
-.insert::before {
-  content: "♡";
-  display: grid;
-  place-items: center;
-  font: 14px Georgia,serif;
-  color: #b93e55;
-  text-shadow: none;
-  position: absolute;
-  inset: 5% 0 40%;
-}
-.pocket {
-  inset: 0;
-  border-radius: 5%;
-  clip-path: polygon(0 0,50% 53%,100% 0,100% 100%,0 100%);
-  background: linear-gradient(110deg,#f9deb7,#fff6db 35%,#eac197);
-}
-.pocket::before, .pocket::after {
+#dispatch .mail-back { box-shadow: 0 2.6vh 5vh -1.2vh #150920a6,0 .5vh 1vh #210a224d }
+.mail-back::after, .pocket::after, .fold-face::after {
   content: "";
   position: absolute;
   inset: 0;
-  clip-path: polygon(0 100%,0 93%,50% 38%,100% 93%,100% 100%);
-  background: #b57e52;
+  background: var(--grain);
+  opacity: .062;
+  mix-blend-mode: multiply;
 }
-.pocket::after {
-  transform: translateY(2%);
-  background: linear-gradient(#f6ce9e 25%,#fffae5 88%);
+.mail-back::after { border-radius: inherit }
+.pocket { z-index: 3 }
+.pocket::after { clip-path: polygon(0 3%,50% 54%,100% 3%,100% 98%,99% 100%,1% 100%,0 98%) }
+.pocket-shadow {
+  z-index: 4;
+  opacity: .67;
+  background: radial-gradient(ellipse at 50% 57%,#812b1f54 1%,transparent 34%),
+              linear-gradient(transparent 18%,#64291455 63%,transparent 85%);
+  clip-path: polygon(0 0,100% 0,100% 8%,51% 69%,49% 69%,0 8%);
 }
-.fold {
-  inset: -1% 0 0;
-  transform-origin: 50% 0;
-  z-index: 2;
-  filter: drop-shadow(0 1px 1px #77200f55);
-}
-.fold::before, .fold::after {
-  content: "";
+.hinge { z-index: 5; perspective: min(226vw,170vh,2700px); perspective-origin: 50% 0 }
+.fold { transform-origin: 50% 0; transform-style: preserve-3d }
+.fold-face { -webkit-backface-visibility: hidden; backface-visibility: hidden }
+.fold-face::after { clip-path: polygon(0 1%,100% 1%,100% 5%,52% 62%,48% 62%,0 5%) }
+.fold-lining { transform: rotateY(180deg) }
+.fold-shade {
   position: absolute;
   inset: 0;
-  border-radius: 5%;
-  clip-path: polygon(0 0,100% 0,100% 5%,53% 62%,47% 62%,0 5%);
-  background: #cd9a65;
-}
-.fold::after {
-  transform: scaleY(.95);
-  transform-origin: 50% 0;
-  background: linear-gradient(155deg,#fffbe9 14%,#ffe8bd 74%);
+  background: linear-gradient(#5f2237,#ae5945 47%,#fff5cf 68%);
+  clip-path: polygon(0 1%,100% 1%,100% 5%,52% 62%,48% 62%,0 5%);
+  opacity: 0;
 }
 .wax {
-  width: 39%;
-  left: 30.5%;
-  top: 30%;
-  z-index: 3;
+  inset: 32% auto auto 33.25%;
+  width: 33.5%;
+  aspect-ratio: 100/96;
   transform: rotate(-6deg);
-  filter: drop-shadow(0 1.5px 1px #68251770);
+  filter: drop-shadow(0 1px 1px #46122177);
 }
-.wax svg { display: block; width: 100% }
-.dust-star {
-  z-index: 4;
-  left: 6%;
-  top: 8%;
+#dispatch .wax { filter: drop-shadow(.11vh .4vh .24vh #5b131d61) }
+.seal-light {
+  position: absolute;
+  inset: 5%;
+  border-radius: 50%;
+  background: linear-gradient(115deg,transparent 35%,#fffada99 48%,transparent 58%);
+  clip-path: polygon(50% 18%,75% 4%,96% 26%,88% 55%,50% 92%,8% 52%,4% 24%,25% 7%);
+  background-size: 290% 100%;
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+.mail-art > .dust-star {
+  z-index: 7;
+  inset: 4% auto auto 4%;
   width: 12%;
   aspect-ratio: 1;
   background: #fff6cf;
   clip-path: polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);
   animation: paper-star 3.7s ease-in-out infinite;
 }
-.dust-star:nth-last-child(2) { left: 84%; top: -9%; animation-delay: -1.5s }
-.dust-star:last-child { left: 92%; top: 86%; animation-delay: -2.6s }
+.mail-art > .dust-star:nth-last-child(2) { left: 84%; top: -9%; animation-delay: -1.5s }
+.mail-art > .dust-star:last-child { left: 92%; top: 86%; animation-delay: -2.6s }
 @keyframes paper-star {
   0%,62%,100% { opacity: 0; transform: translateY(20%) scale(.3) }
   31% { opacity: 1; transform: translateY(-100%) rotate(35deg) }
 }
-.unsealing .wax { animation: unseal .49s .48s both }
-.unsealing .fold { animation: unfold .7s .78s both }
-.unsealing .insert { animation: draw-note .68s 1.2s both }
-.unsealing .envelope { pointer-events: none }
-@keyframes unseal {
-  35% { transform: translateY(6%) rotate(-12deg) scale(1.13) }
-  100% { opacity: 0; transform: translateY(-105%) rotate(21deg) scale(.75) }
-}
-@keyframes unfold {
-  0% { transform: rotateX(0); z-index: 2 }
-  49% { z-index: 2 }
-  51% { z-index: 0 }
-  100% { transform: rotateX(180deg); z-index: 0 }
-}
-@keyframes draw-note {
-  0% { transform: translateY(0) }
-  100% { transform: translateY(-78%) }
-}
+#dispatch .dust-star { display:none }
 footer h2, footer p, #miss, #flight { transition: opacity .4s }
 body:has(.unsealing) #flight { opacity: .14 }
 footer:has(.unsealing) :is(h2,p,#miss) { opacity: 0; pointer-events: none }
@@ -802,24 +770,65 @@ footer:has(.unsealing) :is(h2,p,#miss) { opacity: 0; pointer-events: none }
 html:has(dialog[open]) { overflow: hidden }
 #note {
   position: fixed;
-  isolation: isolate;
-  width: min(91vw,505px);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
   padding: 0;
-  max-height: 81svh;
+  margin: 0;
   overflow: hidden;
   color: #663748;
-  border: 0;
-  border-radius: 9px;
-  background: radial-gradient(ellipse at 50% 40%,#fffdf5 34%,#fff1e0);
-  box-shadow: 0 20px 70px #401a2840;
+  border: none;
+  background: transparent;
   overscroll-behavior: contain;
 }
-#note[open] { animation: letter-in .63s cubic-bezier(.18,.69,.22,1) both }
-@keyframes letter-in {
-  from { opacity: 0; transform: translateY(7svh) scale(.41) }
-  to { opacity: 1; transform: none }
+#note[open] { display: grid; place-items: center }
+#note::backdrop { background: transparent }
+#twilight {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 42% 38% at 50% 77%,#100e36aa,transparent),
+              radial-gradient(ellipse at center,#24173732 14%,#100e36a1 95%);
+  pointer-events: none;
 }
-#note::backdrop { background: radial-gradient(ellipse at center,#10163765,#0d0e3221) }
+#dispatch {
+  position: relative;
+  width: min(74vw,52vh,812px);
+  aspect-ratio: 1.48;
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  contain: size;
+  pointer-events: none;
+}
+.sheet {
+  position: relative;
+  z-index: 2;
+  grid-area: 1 / 1;
+  width: min(91vw,505px);
+  max-height: 81svh;
+  overflow: hidden;
+  border-radius: 9px;
+  background: radial-gradient(ellipse at 50% 40%,#fffdf5 34%,#fff1e0);
+  box-shadow: 0 20px 70px #240e294d,0 3px 8px #2d10321f;
+  pointer-events: auto;
+}
+#note.opening .sheet { box-shadow: 0 3px 15px #30102560 }
+#note.opening .note-scroll { overflow: hidden }
+#note.opening #done { pointer-events: none }
+#note.reading .mail-art { display:none }
+.foil-spark {
+  position: absolute;
+  z-index: 7;
+  top: 51%;
+  left: 50%;
+  width: 2.9%;
+  aspect-ratio: 1;
+  pointer-events: none;
+  background: radial-gradient(circle,#fff 6%,#fff4c2 35%,#edbb6a 76%);
+  clip-path: polygon(50% 0,61% 40%,100% 50%,61% 60%,50% 100%,39% 60%,0 50%,39% 40%);
+}
 @keyframes lift-in { from { opacity: 0; transform: translateY(12px) scale(.97) } }
 .note-scroll { max-height: 81svh; overflow-y: auto; overscroll-behavior: contain }
 .paper {
@@ -942,7 +951,7 @@ html:has(dialog[open]) { overflow: hidden }
   .night-actions {gap:2vw;bottom:2.8vh}
   .night-actions #miss {font-size:clamp(17px,2.8vh,30px)}
   #mailSlot {width:clamp(70px,12vh,135px)}
-  #note {width:clamp(530px,42vw,810px)}
+  .sheet {width:clamp(530px,42vw,810px)}
   #note p {font-size:clamp(18px,2.36vh,28px)}
   #cinema:not([hidden]) {display:grid;place-items:center;position:fixed;right:1.7vw;top:2.5vh;width:42px;height:42px;border-radius:50%;background:#fffaf0dc;color:#853747;z-index:10;box-shadow:0 2px 12px #53162f1e}
   #cinema svg {width:20px;height:20px}
@@ -996,7 +1005,7 @@ html:has(dialog[open]) { overflow: hidden }
   .night-actions {bottom:3.45vh;gap:1.75vh}
   #mailSlot {width:clamp(70px,12.5vh,170px)}
   .night-actions #miss {font-size:clamp(16px,2.78vh,39px)}
-  #note {width:clamp(530px,44vw,1000px)}
+  .sheet {width:clamp(530px,44vw,1000px)}
   #note p {font-size:clamp(18px,2.52vh,34px)}
   #cinema:not([hidden]) {width:clamp(42px,5.1vh,64px);height:auto;aspect-ratio:1}
   #cinema svg {width:52%;height:52%}
@@ -1016,7 +1025,7 @@ footer.separate .sky.panorama #valley {display:block}
 #garden .garden-actions {margin-top:0}
 
 @media(min-width:760px) and (min-aspect-ratio:11/10){
-  #note {width:clamp(536px,min(53vw,84vh),1160px);max-height:90vh}
+  .sheet {width:clamp(536px,min(53vw,84vh),1160px);max-height:90vh}
   .note-scroll {max-height:90vh}
   #note .paper {padding:clamp(48px,7.3vh,112px) 11% clamp(40px,6.8vh,104px)}
   #note .paper .art {width:21%;opacity:.94}
@@ -1210,31 +1219,123 @@ footer.separate .sky.panorama #valley {display:block}
         <button id="miss" class="action"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21C9 18 2 14 2 8a5.4 5.4 0 0 1 10-2.6A5.4 5.4 0 0 1 22 8c0 6-7 10-10 13Z"/></svg>Нажми, если соскучилась</button>
         <div id="mailSlot">
           <button id="lastLetter" aria-label="Открыть письмо для тебя" title="Открыть письмо" aria-haspopup="dialog">
-            <span class="envelope" aria-hidden="true">
-              <span class="fold"></span>
-              <span class="insert"></span>
-              <span class="pocket"></span>
-              <span class="wax">
-                <svg viewBox="0 0 100 96">
+            <span class="mail-art" aria-hidden="true">
+              <span class="mail-back">
+                <svg viewBox="0 0 592 400">
                   <defs>
-                    <linearGradient id="redWax" x1="0" x2=".28" y1="0" y2="1">
-                      <stop stop-color="#ff8674"/><stop offset=".26" stop-color="#d32731"/>
-                      <stop offset=".8" stop-color="#790f22"/><stop offset="1" stop-color="#bd2c2d"/>
+                    <linearGradient id="foil" x1="0" x2="1" y1=".15" y2=".75">
+                      <stop stop-color="#aa692c"/><stop offset=".23" stop-color="#e6b35a"/>
+                      <stop offset=".4" stop-color="#fff3bb"/><stop offset=".56" stop-color="#be7935"/>
+                      <stop offset=".8" stop-color="#f2cd84"/><stop offset="1" stop-color="#a86635"/>
                     </linearGradient>
-                    <radialGradient id="emboss" cx=".62" cy=".87" r=".89">
-                      <stop stop-color="#fa5653"/><stop offset=".75" stop-color="#bc1227"/><stop offset="1" stop-color="#800b19"/>
-                    </radialGradient>
-                    <path id="waxHeart" d="M50 90 Q44 90 38 82 C20 69 1 54 4 33 Q2 18 18 9 Q34 1 50 15 Q64 0 84 11 Q99 20 96 39 C94 57 77 73 58 86 Q54 91 50 90Z"/>
+                    <linearGradient id="creamFace" x1="0" x2=".28" y1="0" y2="1">
+                      <stop stop-color="#fffdf3"/><stop offset=".47" stop-color="#fff2d6"/>
+                      <stop offset=".93" stop-color="#f2cfa0"/><stop offset="1" stop-color="#d89d64"/>
+                    </linearGradient>
+                    <linearGradient id="creamWing" x1="0" x2="0" y1="0" y2="1">
+                      <stop stop-color="#c88e54"/><stop offset=".18" stop-color="#ecc398"/>
+                      <stop offset=".66" stop-color="#ffefd0"/><stop offset="1" stop-color="#edc091"/>
+                    </linearGradient>
+                    <linearGradient id="creamBase" x1=".85" x2=".45" y1="0" y2="1">
+                      <stop stop-color="#d49b6a"/><stop offset=".34" stop-color="#f8d9ae"/>
+                      <stop offset=".83" stop-color="#fff4d9"/><stop offset="1" stop-color="#ffefcb"/>
+                    </linearGradient>
+                    <linearGradient id="silk" x1="0" x2="0" y1="0" y2="1">
+                      <stop stop-color="#70172e"/><stop offset=".13" stop-color="#9d2c44"/>
+                      <stop offset=".62" stop-color="#ba4756"/><stop offset="1" stop-color="#7c1d3c"/>
+                    </linearGradient>
+                    <path id="mailFlap" d="M0 17Q0 0 16 0H576Q592 0 592 17L313 242Q296 255 279 242Z"/>
+                    <path id="foilStar" d="M0-12Q1-1 9 0Q1 1 0 12Q-1 1-9 0Q-1-1 0-12"/>
+                    <pattern id="liningPrint" width="56" height="48" patternUnits="userSpaceOnUse">
+                      <use href="#foilStar" transform="translate(14 12) scale(.43)" fill="#ffdea1"/>
+                      <circle cx="42" cy="36" r="1.55" fill="#ffdea1"/>
+                    </pattern>
+                    <g id="foilSprig" fill="currentColor">
+                      <path d="M0 0Q57-3 100-42M39-9Q58-17 68-41M63-19Q83-21 99-17" stroke="currentColor" fill="none" stroke-width="1.65" stroke-linecap="round"/>
+                      <path d="M10-1Q24-16 37-11Q27-2 10-1M31-5Q45 3 57-5Q50-11 31-5M55-19Q48-32 58-43Q60-26 55-19M62-28Q77-25 79-36Q70-35 62-28M75-19Q82-7 96-9Q87-18 75-19M85-30Q83-48 94-53Q93-41 85-30M94-36Q107-35 115-45Q103-45 94-36"/>
+                      <circle cx="69" cy="-44" r="3.3"/><circle cx="103" cy="-16" r="2.6"/><circle cx="102" cy="-45" r="2.4"/>
+                      <circle cx="117" cy="-51" r="1.7"/><circle cx="15" cy="-13" r="1.95"/>
+                    </g>
                   </defs>
-                  <use href="#waxHeart" fill="url(#redWax)" stroke="#931524" stroke-width="2"/>
-                  <use href="#waxHeart" transform="translate(9 9) scale(.82 .8)" fill="url(#emboss)" stroke="#ff9170" stroke-width="2"/>
-                  <use href="#waxHeart" transform="translate(23.5 18) scale(.53 .52)" fill="none" stroke="#ffbf8b" stroke-width="5"/>
-                  <path d="M11 27Q16 12 30 12 M68 10L78 12" fill="none" stroke-width="3" stroke-linecap="round" stroke="#fff4c0"/>
+                  <rect x="1" y="1" width="590" height="398" rx="14" fill="url(#liningPrint)" opacity=".37"/>
+                  <path d="M13 3H579" stroke="#481922" stroke-width="6" opacity=".46"/>
                 </svg>
               </span>
-              <span class="dust-star"></span>
-              <span class="dust-star"></span>
-              <span class="dust-star"></span>
+              <span class="pocket">
+                <svg viewBox="0 0 592 400">
+                  <path d="M0 13L296 217 592 13V385Q592 400 576 400H16Q0 400 0 385Z" fill="url(#creamWing)"/>
+                  <path d="M0 13L296 217 592 13" fill="none" stroke="#ffedc9" stroke-width="3"/>
+                  <path d="M0 383L296 169 592 383V391L296 200 0 391Z" fill="#a664386b"/>
+                  <path d="M0 386L275 192Q296 179 317 192L592 386Q592 400 576 400H16Q0 400 0 386" fill="url(#creamBase)" stroke="#d59767" stroke-width="1.3"/>
+                  <path d="M4 387L275 193Q296 180 317 193L588 387" fill="none" stroke="#fffae1" stroke-width="3"/>
+                  <path d="M35 380L296 203 557 380Z" stroke="url(#foil)" stroke-width="1.9" fill="none"/>
+                  <g color="#b77437" opacity=".73">
+                    <use href="#foilSprig" transform="translate(278 339) scale(-1.05 1.05) rotate(-12)"/>
+                    <use href="#foilSprig" transform="translate(314 339) scale(1.05) rotate(-12)"/>
+                  </g>
+                  <use href="#foilStar" transform="translate(296 338) scale(1.45)" fill="url(#foil)"/>
+                  <path d="M1 377V35M591 377V35" stroke="#fef3df" stroke-width="2" opacity=".7"/>
+                </svg>
+              </span>
+              <span class="pocket-shadow"></span>
+              <span class="hinge">
+                <span class="fold">
+                  <span class="fold-face fold-front">
+                    <svg viewBox="0 0 592 400">
+                      <use href="#mailFlap" fill="#ac683f" y="3"/>
+                      <use href="#mailFlap" fill="url(#creamFace)"/>
+                      <path d="M9 10Q11 3 22 3H570Q581 3 583 10" stroke="#fffdee" stroke-width="4" fill="none"/>
+                      <path d="M24 19H568L296 235Z" stroke="url(#foil)" stroke-width="2.6" fill="none"/>
+                      <path d="M51 28H541L296 222Z" stroke="#c88943" stroke-width="1.3" fill="none" opacity=".59"/>
+                      <g color="#bc783a" opacity=".85">
+                        <use href="#foilSprig" transform="translate(276 122) scale(-1 1) rotate(4)"/>
+                        <use href="#foilSprig" transform="translate(316 122) rotate(4)"/>
+                      </g>
+                      <use href="#foilStar" transform="translate(296 99) scale(1.45)" fill="url(#foil)"/>
+                    </svg>
+                    <span class="fold-shade"></span>
+                    <span class="wax">
+                      <svg viewBox="0 0 100 96">
+                        <defs>
+                          <path id="waxHeart" d="M49 13C42 5 35 4 27 4C18 4 7 11 5 20Q1 27 3 38C2 47 10 57 16 63L31 77Q35 82 40 84Q49 95 56 88L72 75C84 65 91 57 95 46Q99 37 97 27Q97 17 89 12Q81 3 70 5C62 3 55 9 49 13Z"/>
+                          <linearGradient id="redWax" x1=".25" x2=".55" y1="0" y2="1">
+                            <stop stop-color="#fc967e"/><stop offset=".12" stop-color="#da2938"/><stop offset=".43" stop-color="#9e0925"/>
+                            <stop offset=".65" stop-color="#ee3a40"/><stop offset=".95" stop-color="#800923"/><stop offset="1" stop-color="#e25042"/>
+                          </linearGradient>
+                          <radialGradient id="emboss" cx=".62" cy=".82" r=".82">
+                            <stop stop-color="#f95450"/><stop offset=".5" stop-color="#c71e36"/><stop offset=".88" stop-color="#920c27"/><stop offset="1" stop-color="#6b091b"/>
+                          </radialGradient>
+                          <path id="signet" d="M50 24C35 2 9 15 11 35C11 50 31 66 50 81C76 61 89 48 89 33C88 14 66 4 50 24Z"/>
+                        </defs>
+                        <use href="#waxHeart" fill="#641221" transform="translate(0 2.4)"/>
+                        <use href="#waxHeart" fill="url(#redWax)" stroke="#9e1423" stroke-width=".8"/>
+                        <use href="#signet" fill="#ff8b67" transform="translate(0 1.9)"/>
+                        <use href="#signet" fill="url(#emboss)" stroke="#c32232" stroke-width="1"/>
+                        <use href="#signet" transform="translate(4 4.1) scale(.92)" stroke="#ff9e7a" stroke-width=".9" fill="none" opacity=".7"/>
+                        <use href="#signet" transform="translate(22 18) scale(.56)" stroke="#7f0a19" stroke-width="6.8" fill="none"/>
+                        <use href="#signet" transform="translate(22 17) scale(.56)" stroke="url(#foil)" stroke-width="5.1" fill="none"/>
+                        <path d="M8 28Q10 19 17 14M20 12Q28 7 36 10M57 15Q70 5 81 12M86 17L89 21M39 78L47 84" stroke-linecap="round" fill="none" stroke-width="2.3" stroke="#ffd6aa"/>
+                        <path d="M7 43Q14 61 27 68M63 78Q87 58 92 44" fill="none" stroke-width="1.4" stroke="#fc7460"/>
+                      </svg>
+                      <span class="seal-light"></span>
+                    </span>
+                  </span>
+                  <span class="fold-face fold-lining">
+                    <svg viewBox="0 0 592 400">
+                      <use href="#mailFlap" fill="url(#creamFace)"/>
+                      <path d="M12 0H580L306 224Q296 233 286 224Z" fill="url(#silk)" stroke="url(#foil)" stroke-width="3"/>
+                      <path d="M25 0H567L296 220Z" fill="url(#liningPrint)" opacity=".54"/>
+                      <g color="#ffe0a2">
+                        <use href="#foilSprig" transform="translate(261 100) scale(-.67 .67) rotate(44)"/>
+                        <use href="#foilSprig" transform="translate(331 100) scale(.67) rotate(44)"/>
+                        <path d="M296 138C264 159 259 123 296 102C333 123 328 159 296 138Z" fill="none" stroke="currentColor" stroke-width="3"/>
+                      </g>
+                      <use href="#foilStar" fill="#ffdc9b" transform="translate(296 175)"/>
+                    </svg>
+                  </span>
+                </span>
+              </span>
+              <span class="dust-star"></span><span class="dust-star"></span><span class="dust-star"></span>
             </span>
           </button>
         </div>
@@ -1247,18 +1348,23 @@ footer.separate .sky.panorama #valley {display:block}
 <canvas id="flight" aria-hidden="true"></canvas>
 <canvas id="party" aria-hidden="true"></canvas>
 <dialog id="note" aria-label="Письмо для тебя">
-  <div class="note-scroll"><div class="paper">
-    <span class="art orchid" aria-hidden="true"></span>
-    <span class="art spring" aria-hidden="true"></span>
-    <svg class="swash" aria-hidden="true" viewBox="0 0 174 23">
-      <path d="M2 14 C27 5 54 21 75 13 M87 20 C57 -3 84 1 87 8 C91 -1 115 1 87 20 M99 13 C122 19 146 6 172 13"/>
-    </svg>
-    <div id="message">
-      <p>Прекрасная, любимая моя девочка. Сегодня наступил твой день, твой день рождения. В этот день 18 лет назад на свет появилась такая красивая, прекрасная, умная девочка — ты. Я невероятно благодарен за все моменты, которые мы пережили вместе. За наши прогулки, разговоры, смех и самые обычные дни, которые благодаря тебе становятся особенными</p>
-      <p>Желаю, чтобы ты была по-настоящему счастлива, чтобы осуществлялись твои мечты и чтобы ты никогда не сомневалась в себе. Я хочу видеть, как ты растёшь, достигаешь своих целей и радуешься жизни. И хочу, чтобы твой день рождения прошёл с удовольствием и улыбкой на твоём личике) Мы с тобой сегодня едем уже в Киев, нас ждёт много новых эмоций, которые мы переживём вместе</p>
+  <div id="twilight" aria-hidden="true"></div>
+  <div id="dispatch">
+    <div class="sheet">
+      <div class="note-scroll"><div class="paper">
+        <span class="art orchid" aria-hidden="true"></span>
+        <span class="art spring" aria-hidden="true"></span>
+        <svg class="swash" aria-hidden="true" viewBox="0 0 174 23">
+          <path d="M2 14 C27 5 54 21 75 13 M87 20 C57 -3 84 1 87 8 C91 -1 115 1 87 20 M99 13 C122 19 146 6 172 13"/>
+        </svg>
+        <div id="message">
+          <p>Прекрасная, любимая моя девочка. Сегодня наступил твой день, твой день рождения. В этот день 18 лет назад на свет появилась такая красивая, прекрасная, умная девочка — ты. Я невероятно благодарен за все моменты, которые мы пережили вместе. За наши прогулки, разговоры, смех и самые обычные дни, которые благодаря тебе становятся особенными</p>
+          <p>Желаю, чтобы ты была по-настоящему счастлива, чтобы осуществлялись твои мечты и чтобы ты никогда не сомневалась в себе. Я хочу видеть, как ты растёшь, достигаешь своих целей и радуешься жизни. И хочу, чтобы твой день рождения прошёл с удовольствием и улыбкой на твоём личике) Мы с тобой сегодня едем уже в Киев, нас ждёт много новых эмоций, которые мы переживём вместе</p>
+        </div>
+      </div></div>
+      <button id="done" aria-label="Закрыть письмо" autofocus><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     </div>
-  </div></div>
-  <button id="done" aria-label="Закрыть письмо" autofocus><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  </div>
 </dialog>
 <script>
 const $=s=>document.querySelector(s),f=$('#party'),a=f.getContext('2d'),letter=$('#note');
@@ -1307,55 +1413,187 @@ if(quiet)return;let bits=Array.from({length:innerWidth<600?76:128},(_,i)=>{let b
 function draw(now){let t=(now-start)/1000;a.clearRect(0,0,w,h);if(t>2.2)return;
 for(let [x,y,v,z,q,color] of bits){let s=t;a.save();a.translate(x+v*s+20*Math.sin(q+s*4),y+z*s+h*.69*s*s);a.rotate(q+s*6);a.globalAlpha=1-ease((s-1.42)/.73);a.fillStyle=color;a.fillRect(-3,-5,6*Math.cos(q+s*9),10);a.restore()}frame=requestAnimationFrame(draw)}frame=requestAnimationFrame(draw)}
 
-function readLetter() {
-  letter.showModal();
-  $('.note-scroll').scrollTop = 0;
-}
-$('#done').onclick=()=>letter.close();
-const mailSlot = $('#mailSlot');
-const envelope = $('#lastLetter');
-let revealTimer;
-let unfoldMotion;
-function resetEnvelope() {
-  clearTimeout(revealTimer);
-  unfoldMotion?.cancel();
-  envelope.classList.remove('unsealing');
-  envelope.removeAttribute('aria-busy');
-}
+const mailSlot=$('#mailSlot'), envelope=$('#lastLetter');
 function setDelivery(progress) {
   const arrived = progress >= .965 || (mailSlot.classList.contains('delivered') && progress>.92);
   mailSlot.classList.toggle('delivered',arrived);
-  if (!arrived) {
-    mailSlot.classList.remove('settled');
-    if (!letter.open && envelope.classList.contains('unsealing')) resetEnvelope();
-  }
+  if (!arrived && !letter.open) mailSlot.classList.remove('settled');
 }
-envelope.onclick = () => {
-  if (letter.open || envelope.classList.contains('unsealing')) return;
-  const from = getComputedStyle(envelope).transform;
-  mailSlot.classList.add('settled');
-  envelope.classList.add('unsealing');
-  if (reduce) {
-    readLetter();
-    return;
+
+(() => {
+  const art=$('.mail-art'), stage=$('#dispatch'), sheet=$('.sheet');
+  const dim=$('#twilight'), done=$('#done'), scroll=$('.note-scroll');
+  const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+  const duration=2680;
+  let tracks=[];
+  const smooth='cubic-bezier(.42,0,.24,1)';
+  const arrive='cubic-bezier(.19,.74,.24,1)';
+
+  // Start all the folds on one timeline, including the instant the flap turns edge-on.
+  function play(el,frames) {
+    const keyframes=frames.map(([ms,values,easing='linear'])=>({
+      offset:ms/duration, ...values, easing
+    }));
+    // Don't interpolate back to the resting CSS after a shorter movement.
+    if(keyframes[0].offset>0)keyframes.unshift({...keyframes[0],offset:0});
+    const last=keyframes[keyframes.length-1];
+    if(last.offset<1)keyframes.push({...last,offset:1});
+    const animation=el.animate(keyframes,{duration,fill:'both'});
+    tracks.push(animation);
+    return animation;
   }
-  envelope.setAttribute('aria-busy','true');
-  const box = mailSlot.getBoundingClientRect();
-  const dx = (innerWidth-box.width)*.5-box.left;
-  const dy = innerHeight*.57-box.top-box.height*.5;
-  const zoom = Math.min(innerWidth*.56/box.width,innerHeight*.29/box.height,3.8);
-  const center = 'translate('+dx+'px,'+dy+'px) scale('+zoom+')';
-  unfoldMotion = envelope.animate([
-    {transform: from},
-    {transform: center,offset: .34},
-    {transform: center,offset: .947,opacity:1},
-    {transform: center+' translateY(18%)',opacity:0}
-  ],{duration:1990,easing:'ease-in-out',fill:'forwards'});
-  revealTimer = setTimeout(readLetter,1660);
-};
-letter.addEventListener('close',resetEnvelope);
+  function stopOpening() {
+    for(const animation of tracks){
+      animation.onfinish=null;
+      animation.cancel();
+    }
+    tracks=[];
+    stage.querySelectorAll('.foil-spark').forEach(el=>el.remove());
+  }
+  function finishOpening() {
+    if(!letter.classList.contains('opening'))return;
+    letter.className='reading';
+    stopOpening();
+    scroll.scrollTop=0;
+    envelope.removeAttribute('aria-busy');
+  }
 
-
+  function unfold(origin,angle,scale) {
+    const rect=stage.getBoundingClientRect();
+    const h=rect.height;
+    const dx=origin.left+origin.width/2-rect.left-rect.width/2;
+    const dy=origin.top+origin.height/2-rect.top-h/2;
+    const small=scale*envelope.offsetWidth/rect.width;
+    const fit=Math.min(.91*rect.width/sheet.offsetWidth,.92*h/sheet.offsetHeight);
+    const shift=y=>'translateY('+y+'px)';
+    const paper=(y,tilt,s)=>shift(y)+' rotate('+tilt+'deg) scale('+s+')';
+    play(dim,[[0,{opacity:0},smooth],[760,{opacity:1}]]);
+    play(stage,[
+      [0,{transform:'translate('+dx+'px,'+dy+'px) rotate('+angle+'deg) scale('+small+')'},'cubic-bezier(.22,.74,.27,1)'],
+      [720,{transform:'translate(0px,0px) rotate(-1.7deg) scale(1.012)'},smooth],
+      [1150,{transform:'translate(0px,0px) rotate(0deg) scale(1)'}]
+    ]);
+    play($('.seal-light'),[
+      [310,{opacity:0,backgroundPosition:'100% 0'}],
+      [550,{opacity:.78,backgroundPosition:'54% 0'}],
+      [770,{opacity:0,backgroundPosition:'0% 0'}]
+    ]);
+    play($('.wax'),[
+      [480,{transform:'rotate(-6deg) scale(1)'},smooth],
+      [620,{transform:'rotate(-6deg) scale(.964)'},arrive],
+      [820,{transform:'rotate(-6deg) scale(1)'}]
+    ]);
+    const hinge=$('.hinge');
+    play(hinge,[[0,{zIndex:5},'steps(1,end)'],[915,{zIndex:1}]]);
+    play($('.fold'),[
+      [590,{transform:'rotateX(0deg)'},'cubic-bezier(.49,0,.71,.43)'],
+      [915,{transform:'rotateX(90deg)'},'cubic-bezier(.28,.62,.55,1)'],
+      [1320,{transform:'rotateX(179deg)'},smooth],
+      [1510,{transform:'rotateX(173deg)'}]
+    ]);
+    play($('.pocket-shadow'),[
+      [590,{opacity:.67},smooth],[730,{opacity:.45},smooth],[885,{opacity:0}]
+    ]);
+    // WebKit can composite the filtered seal independently of its back face.
+    play($('.fold-front'),[[0,{opacity:1},'steps(1,end)'],[915,{opacity:0}]]);
+    play($('.fold-lining'),[[0,{opacity:0},'steps(1,end)'],[915,{opacity:1}]]);
+    play($('.fold-shade'),[
+      [590,{opacity:0},'ease-in'],[900,{opacity:.55}]
+    ]);
+    // The lip and lining descend together. The same readable sheet clears the lip
+    // before changing its stacking order or growing to its full reading size.
+    for(const part of [$('.mail-back'),$('.pocket'),hinge,$('.pocket-shadow')]){
+      play(part,[
+        [570,{transform:shift(0)},smooth],
+        [1210,{transform:shift(.11*h)},'cubic-bezier(.46,0,.72,.48)'],
+        [1840,{transform:shift(.73*h)},'cubic-bezier(.28,.35,.47,1)'],
+        [2480,{transform:shift(innerHeight*.54+h*1.22)}]
+      ]);
+    }
+    play(sheet,[[0,{zIndex:2},'steps(1,end)'],[1840,{zIndex:6}]]);
+    play(done,[[2120,{opacity:0},smooth],[duration,{opacity:1}]]);
+    const reading=play(sheet,[
+      [0,{transform:paper(0,0,fit)}],
+      [570,{transform:paper(0,0,fit)},smooth],
+      [1210,{transform:paper(.11*h,0,fit)},'cubic-bezier(.42,0,.28,1)'],
+      [1840,{transform:paper(-.34*h,-1.7,fit)},'cubic-bezier(.25,.06,.19,1)'],
+      [duration,{transform:paper(0,0,1)}]
+    ]);
+    for(let i=0;i<10;i++){
+      const spark=document.createElement('span');
+      spark.className='foil-spark';
+      stage.append(spark);
+      const side=i%2?1:-1, k=Math.floor(i/2);
+      const start=693+k*76+(i%2)*37;
+      const x=side*rect.width*(.29+.082*k);
+      const y=-h*(.6+.49*Math.sin(i*2.45));
+      const fly=(p,s)=>'translate('+x*p+'px,'+(y*p-.17*h*p*p)+'px) rotate('+(70*p)+'deg) scale('+s+')';
+      play(spark,[
+        [start,{transform:fly(.06,0),opacity:0},arrive],
+        [start+348,{transform:fly(.68,.56+.42*(i%3)),opacity:.95},'ease-out'],
+        [start+933,{transform:fly(1,.26),opacity:0}]
+      ]);
+    }
+    reading.onfinish=finishOpening;
+  }
+  function readLetter() {
+    if(letter.open)return;
+    const origin=art.getBoundingClientRect();
+    const matrix=el=>{
+      const transform=getComputedStyle(el).transform;
+      return transform==='none'?new DOMMatrixReadOnly():new DOMMatrixReadOnly(transform);
+    };
+    const buttonMatrix=matrix(envelope), hoverMatrix=matrix(art);
+    const angle=Math.atan2(buttonMatrix.b,buttonMatrix.a)*180/Math.PI;
+    const scale=Math.hypot(buttonMatrix.a,buttonMatrix.b)*hoverMatrix.a;
+    mailSlot.classList.add('settled');
+    envelope.classList.add('unsealing');
+    envelope.setAttribute('aria-busy','true');
+    stage.prepend(art);
+    letter.className='opening';
+    letter.showModal();
+    scroll.scrollTop=0;
+    if(quiet.matches||!stage.animate){finishOpening();return}
+    unfold(origin,angle,scale);
+  }
+  function dismiss(){
+    if(!letter.open||letter.classList.contains('closing'))return;
+    if(quiet.matches||!stage.animate){letter.close();return}
+    const early=letter.classList.contains('opening');
+    letter.classList.add('closing');
+    for(const track of tracks){track.onfinish=null;track.pause()}
+    const away=letter.animate([{opacity:1},{opacity:0}],{duration:early?170:310,easing:'ease-in',fill:'both'});
+    tracks.push(away);
+    if(!early)tracks.push(sheet.animate([
+      {transform:'translateY(0) scale(1)'},
+      {transform:'translateY(5vh) scale(.91)'}
+    ],{duration:310,easing:'ease-in',fill:'both'}));
+    away.onfinish=()=>letter.close();
+  }
+  envelope.onclick=readLetter;
+  done.onclick=dismiss;
+  letter.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
+  letter.addEventListener('click',e=>{
+    if(e.target===letter&&letter.classList.contains('reading'))dismiss();
+  });
+  letter.addEventListener('close',()=>{
+    stopOpening();
+    letter.className='';
+    envelope.append(art);
+    envelope.classList.remove('unsealing');
+    envelope.removeAttribute('aria-busy');
+    if(!quiet.matches&&envelope.animate)envelope.animate([
+      {opacity:0,transform:'translateY(-13%) rotate(-3deg)'},
+      {opacity:1,transform:'translateY(0) rotate(5deg)'}
+    ],{duration:380,easing:arrive});
+  });
+  function settle() {
+    if(letter.classList.contains('closing'))letter.close();
+    else finishOpening();
+  }
+  addEventListener('resize',settle);
+  quiet.addEventListener('change',settle);
+})();
 
 const vase=$('#vase'),ctx=vase.getContext('2d'),img=new Image(),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let animation,started=false;
@@ -1802,10 +2040,6 @@ $('#toGarden').onclick = event => {
   travelTo(0,950);
 };
 $('#toDusk').onclick = () => travelTo(1,11200);
-letter.addEventListener('click', event => {
-  if (event.target === letter) letter.close();
-});
-
 const visit=new IntersectionObserver(([e])=>{if(e.isIntersecting){visit.disconnect();if(!started)grow.click()}},{threshold:.28});visit.observe(vase);
 for(let i=0;i<12;i++){let s=document.createElement('span');s.className='petal';s.style.cssText='left:'+((i%2?70:0)+Math.random()*30)+'%;animation-delay:-'+Math.random()*16+'s;animation-duration:'+(10+Math.random()*8)+'s';$('.dust').append(s)}
 fit(f);addEventListener('resize',()=>fit(f));addEventListener('pageshow',burst);const journey=$('#journey'),nightPage=$('footer'),sunset=$('#evening');
