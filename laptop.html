@@ -831,11 +831,9 @@ html:has(dialog[open]) { overflow: hidden }
 .paper .art { z-index: -1; width: 30% }
 .paper .orchid { left: -9%; top: -3%; transform: rotate(137deg) }
 .paper .spring { right: -9%; top: auto; bottom: -3%; transform: rotate(-32deg) }
-#note h2 { font-style: italic; color: var(--rose); font-size: clamp(33px,9.35vw,48px) }
-#note .swash { margin: .64em auto 1.2em; height: 17px }
+#note .swash { margin: 0 auto 1.2em; height: 17px }
 #note p { text-align: left; text-wrap: pretty; line-height: 1.62; font-size: clamp(16px,2.2svh,18px) }
 #note p + p { margin-top: 1em }
-#note p:last-child { color: var(--rose); text-align: center; font: italic 500 clamp(24px,6vw,29px)/1.2 var(--display) }
 #done {
   position: absolute;
   top: 10px;
@@ -1024,10 +1022,8 @@ footer.separate .sky.panorama #valley {display:block}
   #note .paper .art {width:21%;opacity:.94}
   #note .paper .spring {right:-8.5%;bottom:-4%}
   #note .paper .orchid {left:-8%;top:-4%}
-  #note h2 {font-size:clamp(35px,5.6vh,84px)}
-  #note .swash {height:2.2vh; margin:1.75vh auto 2.45vh}
+  #note .swash {height:2.2vh; margin:0 auto 2.45vh}
   #note p {font-size:clamp(16px,min(1.48vw,2.38vh),34px);line-height:1.49}
-  #note p:last-child {font-size:clamp(23px,3.55vh,54px)}
   #done {width:clamp(44px,5.8vh,78px);height:auto;aspect-ratio:1;font-size:clamp(18px,2.4vh,30px)}
   #note .paper::before {inset:1.1vh}
 }
@@ -1250,15 +1246,17 @@ footer.separate .sky.panorama #valley {display:block}
 <div class="dust" aria-hidden="true"></div>
 <canvas id="flight" aria-hidden="true"></canvas>
 <canvas id="party" aria-hidden="true"></canvas>
-<dialog id="note" aria-labelledby="salutation">
+<dialog id="note" aria-label="Письмо для тебя">
   <div class="note-scroll"><div class="paper">
     <span class="art orchid" aria-hidden="true"></span>
     <span class="art spring" aria-hidden="true"></span>
-    <h2 id="salutation"></h2>
     <svg class="swash" aria-hidden="true" viewBox="0 0 174 23">
       <path d="M2 14 C27 5 54 21 75 13 M87 20 C57 -3 84 1 87 8 C91 -1 115 1 87 20 M99 13 C122 19 146 6 172 13"/>
     </svg>
-    <div id="message"></div>
+    <div id="message">
+      <p>Прекрасная, любимая моя девочка. Сегодня наступил твой день, твой день рождения. В этот день 18 лет назад на свет появилась такая красивая, прекрасная, умная девочка — ты. Я невероятно благодарен за все моменты, которые мы пережили вместе. За наши прогулки, разговоры, смех и самые обычные дни, которые благодаря тебе становятся особенными</p>
+      <p>Желаю, чтобы ты была по-настоящему счастлива, чтобы осуществлялись твои мечты и чтобы ты никогда не сомневалась в себе. Я хочу видеть, как ты растёшь, достигаешь своих целей и радуешься жизни. И хочу, чтобы твой день рождения прошёл с удовольствием и улыбкой на твоём личике) Мы с тобой сегодня едем уже в Киев, нас ждёт много новых эмоций, которые мы переживём вместе</p>
+    </div>
   </div></div>
   <button id="done" aria-label="Закрыть письмо" autofocus><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
 </dialog>
@@ -1309,8 +1307,10 @@ if(quiet)return;let bits=Array.from({length:innerWidth<600?76:128},(_,i)=>{let b
 function draw(now){let t=(now-start)/1000;a.clearRect(0,0,w,h);if(t>2.2)return;
 for(let [x,y,v,z,q,color] of bits){let s=t;a.save();a.translate(x+v*s+20*Math.sin(q+s*4),y+z*s+h*.69*s*s);a.rotate(q+s*6);a.globalAlpha=1-ease((s-1.42)/.73);a.fillStyle=color;a.fillRect(-3,-5,6*Math.cos(q+s*9),10);a.restore()}frame=requestAnimationFrame(draw)}frame=requestAnimationFrame(draw)}
 
-function show(title,...lines){$('dialog h2').textContent=title;$('#message').replaceChildren(...lines.map(t=>{let p=document.createElement('p');p.textContent=t;return p}));letter.showModal();$('.note-scroll').scrollTop=0}
-const readLetter=()=>show('Моя любимая!',"Мне так нравится, когда мы смеёмся над какой-нибудь ерундой. В такие минуты я думаю, как же мне повезло, что ты есть в моей жизни.","Пусть в твои восемнадцать у тебя будет смелость пробовать то, о чём давно мечтала, и время просто быть счастливой. А я хочу быть рядом, обнимать тебя и первым слышать твоё «У меня получилось!»","Я очень тебя люблю ♥");
+function readLetter() {
+  letter.showModal();
+  $('.note-scroll').scrollTop = 0;
+}
 $('#done').onclick=()=>letter.close();
 const mailSlot = $('#mailSlot');
 const envelope = $('#lastLetter');
